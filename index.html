@@ -491,6 +491,11 @@ html[data-theme=dark] .chday span{background:rgba(30,45,70,.8)}
 .hhome>.htop .meav{grid-column:2;grid-row:1;width:40px!important;height:40px!important;margin:0}
 .hhome>.htop .htx h1{grid-column:1/-1;grid-row:2;width:100%;text-align:start;padding:8px 2px 0!important;border-top:1px solid rgba(185,149,79,.3);font-size:14px!important}
 .hhome .brand::before{display:none!important}.hhome>.htop .htx .brand{font-size:23px!important;letter-spacing:-.2px}.hhome .brand .zhpl{margin-inline-start:7px}
+.zhgh{display:none!important}
+.zhtabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 0 14px;margin:0 0 6px;border-bottom:1px solid var(--hair)}.zhtabs::-webkit-scrollbar{display:none}
+.zht{flex:none;min-height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--hair);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.zht[aria-selected=true]{background:var(--head);color:#f3e3bd;border-color:var(--head)}
+.hhome>.zlrow{margin-top:14px}
 </style>
 </head>
 <body>
@@ -582,6 +587,7 @@ html[data-theme=dark] .chday span{background:rgba(30,45,70,.8)}
 [data-theme=dark] .zldir[style*="rgb(46, 139, 87)"]{color:#6fdc9b!important}
 [data-theme=dark] .zldir[style*="rgb(90, 74, 34)"]{color:var(--ink)!important}
 [data-theme=dark] .zldir[style*="rgb(179, 38, 62)"]{color:#ff9aaa!important}
+[data-theme=dark] .zht[aria-selected=true]{color:#14233a;border-color:var(--head)}
 </style>
 
 <div id="th-loader" aria-label="جاري التحميل">
@@ -602,7 +608,7 @@ html[data-theme=dark] .chday span{background:rgba(30,45,70,.8)}
 <script>
 (function(){
 'use strict';
-var UPDATED='السبت ٢٨ نوفمبر ٧:١١ م';
+var UPDATED='السبت ٢٨ نوفمبر ٧:٤٦ م';
 function verCheck(){try{fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var UPDATED='([^']*)'/);if(m&&m[1]!==UPDATED&&sessionStorage.getItem('srTried')!==m[1]){sessionStorage.setItem('srTried',m[1]);location.replace(location.pathname+'?v='+Date.now())}}).catch(function(){})}catch(e){}}
 setInterval(function(){if(!document.hidden){frPoll();chUnread()}},30000);setTimeout(function(){frPoll();chUnread()},4000);setTimeout(verCheck,1500);setInterval(verCheck,300000);document.addEventListener('visibilitychange',function(){if(!document.hidden)verCheck()});
 var DAYS=[[6,'السبت'],[0,'الأحد'],[1,'الاثنين'],[2,'الثلاثاء'],[3,'الأربعاء'],[4,'الخميس'],[5,'الجمعة']];
@@ -1057,8 +1063,9 @@ function zhSum(ex,tp){var box=h('div',{class:'zhsum'}),now=Date.now(),dl=[],dm={
  box.appendChild(zhRow('zhp',zhIc('M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z'),'نقاطك',AR(tp)+' نقطة','المستوى '+AR(lv)+' ('+LVN[Math.min(Math.floor(tp/200),LVN.length-1)]+')'));
  return box}
 function zcl(el){if(el&&el.classList)el.classList.add('zhnl');return el}
-function zo(el,o){if(el&&el.style)el.style.order=o;return el}
-function zhHd(t,o){var d=h('div',{class:'zhgh',role:'heading','aria-level':'2'},h('span',{text:t}));d.style.order=o;return d}
+function zo(el,o){if(el&&el.style){el.style.order=o;el.setAttribute('data-g',String(Math.floor(o/10)))}return el}
+function zhTabs(){var d=h('div',{class:'zhtabs',role:'tablist','aria-label':'أقسام الرئيسية'});[['','الكل'],['1','تعلّم'],['2','مذاكرتي'],['3','أصحابك'],['4','مراجعات'],['5','تقدّمي'],['6','الإعلانات']].forEach(function(t){d.appendChild(h('button',{type:'button',role:'tab',class:'zht','aria-selected':String((ui.hg||'')===t[0]),text:t[1],onclick:function(){ui.hg=t[0];render()}}))});d.style.order=4;return d}
+function zhHd(t,o){var d=h('div',{class:'zhgh',role:'heading','aria-level':'2'},h('span',{text:t}));d.style.order=o;d.setAttribute('data-g',String(Math.floor(o/10)));return d}
 function screenHome(){
  var f=document.createDocumentFragment(),now=Date.now();
  var exl=nextExams(),ex=exl[0];
@@ -1095,6 +1102,7 @@ var dl=entries(sday().getDay()),dm=S.marks[dkey(sday())]||{},nw=new Date(),hm=pa
  f.appendChild(zo(makeFoldable(g4,'wk',false),24))}catch(err){}
  f.appendChild(zhHd('تقدّمي',50));try{f.appendChild(zo(makeFoldable(statsSection(),'stats',false),51))}catch(err){var gs=group('إحصائياتي','إحصائياتي الدراسية');gs.appendChild(h('p',{class:'ferr',text:'مقدرتش أعرض الإحصائيات. (خطأ: '+String(err&&err.message||err).slice(0,60)+')'}));f.appendChild(zo(gs,51))}
   f.appendChild(zhHd('الإعلانات',60));f.appendChild(zo(makeFoldable(g,'ann',n>0),61));
+ f.appendChild(zhTabs());if(ui.hg){[].slice.call(f.childNodes).forEach(function(n){if(n.getAttribute&&n.getAttribute('data-g')&&n.getAttribute('data-g')!==ui.hg)n.style.display='none'})}
  return f}
 
 function screenNews(){
