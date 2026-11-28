@@ -652,9 +652,9 @@ img{border-radius:inherit}
 @media (prefers-reduced-motion:reduce){#th-loader *{animation:none!important}}
 
 /* jitter fix: one composited layer animates (transform+opacity only), no per-child animations */
-@keyframes zin2{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes zin2{from{opacity:0}to{opacity:1}}
 #screen>*,.hhome>*{animation:none!important}
-#screen.zin{animation:zin2 .38s cubic-bezier(.22,.8,.24,1) both}#screen{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#screen.zin{animation:zin2 .22s ease-out both}
 .hhome>.htop{animation:none!important}
 nav{transform:translateZ(0);will-change:transform}
 nav button:active{transform:none!important}
@@ -663,10 +663,12 @@ nav button:active{transform:none!important}
 #th-loader .zlg{animation:zlbo 1s cubic-bezier(.3,0,.4,1) infinite!important;transform-origin:50% 100%;will-change:transform;display:flex;flex-direction:column;align-items:center}
 #th-loader .zlv,#th-loader .zlh{animation:none!important}
 #th-loader .zld{animation:none!important;transform-box:view-box!important;transform-origin:0 0!important}
-#th-loader .zlsh{display:block;width:60px;height:8px;border-radius:50%;background:rgba(0,0,0,.35);margin-top:10px;animation:zlsw 1s cubic-bezier(.3,0,.4,1) infinite;will-change:transform}
+#th-loader .zlsh{display:block;transform:translateZ(0);width:60px;height:8px;border-radius:50%;background:rgba(0,0,0,.35);margin-top:10px;animation:zlsw 1s cubic-bezier(.3,0,.4,1) infinite;will-change:transform}
 @keyframes zlbo{0%{transform:translateY(0) scale(1.12,.86)}12%{transform:translateY(0) scale(.96,1.05)}50%{transform:translateY(-46px) scale(.96,1.05)}88%{transform:translateY(0) scale(.96,1.05)}100%{transform:translateY(0) scale(1.12,.86)}}
 @keyframes zlsw{0%,100%{transform:scale(1)}50%{transform:scale(.55)}}
 @media (prefers-reduced-motion:reduce){#th-loader .zlg,#th-loader .zlsh{animation:none!important}}
+
+html,body{overflow:hidden!important;overscroll-behavior:none}#screen{overscroll-behavior:contain}
 </style>
 
 <div id="th-loader" aria-label="جاري التحميل">
@@ -676,19 +678,20 @@ nav button:active{transform:none!important}
 </div>
 
 <script>
-  window.addEventListener("load", () => {
-    const loader = document.getElementById("th-loader");
-    if (!loader) return;
-    setTimeout(() => loader.classList.add("hide"), 350);
-  });
-  setTimeout(() => { var l = document.getElementById("th-loader"); if (l) l.classList.add("hide"); }, 5000);
+  (function(){
+    var l=document.getElementById("th-loader");if(!l)return;var done=false;
+    function hide(){if(done)return;done=true;l.classList.add("hide");setTimeout(function(){if(l.parentNode)l.parentNode.removeChild(l)},700)}
+    function ready(){requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(hide,250)})})}
+    if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready);else ready();
+    setTimeout(hide,4000);
+  })();
 </script>
 
 <div id="app"><main id="screen"></main><nav id="nav" hidden></nav></div>
 <script>
 (function(){
 'use strict';
-var UPDATED='الأحد ٢٩ نوفمبر ١٢:١٧ ص';
+var UPDATED='الأحد ٢٩ نوفمبر ١٢:٤٦ ص';
 function verCheck(){try{fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var UPDATED='([^']*)'/);if(m&&m[1]!==UPDATED&&sessionStorage.getItem('srTried')!==m[1]){sessionStorage.setItem('srTried',m[1]);location.replace(location.pathname+'?v='+Date.now())}}).catch(function(){})}catch(e){}}
 setInterval(function(){if(!document.hidden){frPoll();chUnread()}},30000);setTimeout(function(){frPoll();chUnread()},4000);setTimeout(verCheck,1500);setInterval(verCheck,300000);document.addEventListener('visibilitychange',function(){if(!document.hidden)verCheck()});
 var DAYS=[[6,'السبت'],[0,'الأحد'],[1,'الاثنين'],[2,'الثلاثاء'],[3,'الأربعاء'],[4,'الخميس'],[5,'الجمعة']];
@@ -748,7 +751,7 @@ function group(label,title){var g=h('section');g.appendChild(h('p',{class:'label
 function setTab(t){
  var pk=ui.pvk;ui.pvk=false;if(!pk)ui.pview=null;if(t==='plan'&&ui.tab!=='plan')ui.pfrom=ui.tab==='profile'?'profile':'home';
  if(ui.tab==='news'&&t!=='news'){var n=newIds();if(n.length){S.seen=S.seen.concat(n);save('dash-seen.v1',S.seen)}}
- ui.tab=t;render();document.getElementById('screen').scrollTop=0}
+ ui.tab=t;var __sc=document.getElementById('screen');if(__sc.scrollTop)__sc.scrollTop=0;if(__rtm){clearTimeout(__rtm);__rtm=0;__rf=0}__rw=0;__rin=true;try{render0()}finally{__rin=false}__rw=Date.now()+450}
 
 function icon(name){var P={play:'M5 4l15 8-15 8z',home:'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',news:'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',sun:'M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5',chat:'M4 5h16v11H9l-5 4z',users:'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M16 4.5a3.5 3.5 0 010 6.5M18 14.5c2.5.6 4 2.3 4 5.5'};
  var s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('width','24');s.setAttribute('height','24');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','1.7');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');
@@ -2776,11 +2779,14 @@ function screenWizard(){var st=OB.step,f;
  f.appendChild(h('label',{class:'field'},h('span',{text:'المادة'}),xs));f.appendChild(h('label',{class:'field'},h('span',{text:'التاريخ'}),xd));f.appendChild(xm);
  f.appendChild(h('div',{class:'cta'},h('button',{class:'btn primary',type:'button',text:'ضيف وابدأ',onclick:function(){var v=xs.value.trim();if(!v||!xd.value){xm.textContent='اكتب المادة واختار التاريخ، أو اضغط تخطّى.';return}var at=cairoMs(xd.value,'00:00');if(isNaN(at)){xm.textContent='التاريخ مش مظبوط.';return}S.exams.push({id:'x'+Date.now(),subject:v.slice(0,40),at:at,timed:false});save('dash-exams.v1',S.exams);obFinish()}}),h('button',{class:'btn ghost',type:'button',text:'تخطّى',onclick:obFinish})));
  return f}
-function render(){
- clockEl=null;var sc=document.getElementById('screen'),top=sc.scrollTop;sc.textContent='';if(window.__zt!==ui.tab){window.__zt=ui.tab;sc.classList.remove('zin');void sc.offsetWidth;sc.classList.add('zin')}
+var __rw=0,__rtm=0,__rin=false,__rf=0;
+function __rr(){__rtm=0;__rf=0;__rin=true;try{render0()}finally{__rin=false}__rw=Date.now()+60}
+function render(){var n=Date.now();if(__rin||(n>=__rw&&!__rtm)){if(__rtm){clearTimeout(__rtm);__rtm=0;__rf=0}__rin=true;try{render0()}finally{__rin=false}return}if(!__rf)__rf=n;if(__rtm)clearTimeout(__rtm);var w=Math.max(__rw-n,0)+140;if(n+w-__rf>1000)w=Math.max(0,__rf+1000-n);__rtm=setTimeout(__rr,w)}
+function render0(){
+ clockEl=null;var sc=document.getElementById('screen'),top=sc.scrollTop;sc.textContent='';var __chg=window.__zt!==ui.tab;if(__chg){window.__zt=ui.tab;sc.classList.remove('zin')}
  var tab=S.mine===null?'teachers':ui.tab;
  var v;try{v=(OB&&(OB.step==='welcome'||OB.step==='name'||OB.step==='acct'||OB.step==='done'||OB.step==='exam'))?screenWizard():tab==='home'?screenHome():tab==='news'?screenNews():tab==='plan'?screenPlan():tab==='reels'?screenReels():tab==='profile'?screenProfile():screenTeachers();}catch(err){v=document.createDocumentFragment();v.appendChild(h('p',{class:'ferr',text:'حصلت مشكلة في عرض الصفحة. (خطأ: '+String(err&&err.message||err).slice(0,80)+')'}));v.appendChild(h('button',{class:'btn',type:'button',text:'حدّث الصفحة',onclick:function(){location.replace(location.pathname+'?v='+Date.now())}}))}
- sc.classList.toggle('rvscr',tab==='reels');sc.classList.toggle('hhome',tab==='home'&&!OB);sc.appendChild(v);if(tab!=='reels')sc.appendChild(footer());sc.scrollTop=top;renderNav();zaiSync();if(OB)document.getElementById('nav').hidden=true;rvShow(tab==='reels'&&!!document.getElementById('rvh'));if(ui.focus){var fid=ui.focus===true?'subin':ui.focus;ui.focus=false;var fi=document.getElementById(fid);if(fi){fi.focus({preventScroll:true});fi.scrollIntoView({block:'nearest'})}}}
+ sc.classList.toggle('rvscr',tab==='reels');sc.classList.toggle('hhome',tab==='home'&&!OB);sc.appendChild(v);if(tab!=='reels')sc.appendChild(footer());if(top)sc.scrollTop=top;if(__chg)requestAnimationFrame(function(){sc.classList.add('zin')});renderNav();zaiSync();if(OB)document.getElementById('nav').hidden=true;rvShow(tab==='reels'&&!!document.getElementById('rvh'));if(ui.focus){var fid=ui.focus===true?'subin':ui.focus;ui.focus=false;var fi=document.getElementById(fid);if(fi){fi.focus({preventScroll:true});fi.scrollIntoView({block:'nearest'})}}}
 if(clockTimer)clearInterval(clockTimer);clockTimer=setInterval(clockTick,1000);
 setInterval(function(){var a=document.activeElement;rollover();if((ui.tab==='home'||ui.tab==='plan')&&!(a&&a.tagName==='INPUT'))render()},60000);
 rollover();document.addEventListener('visibilitychange',function(){if(!document.hidden&&rollover()&&(ui.tab==='home'||ui.tab==='plan'))render()});
@@ -2843,7 +2849,7 @@ function zaiSend(){if(zaiBusy)return;var ta=document.getElementById('zaiin'),q=(
   else fin('المساعد مش متاح دلوقتي. جرب بعد شوية.')})
  .catch(function(){clearTimeout(to);fin('حصلت مشكلة في الاتصال. جرب تاني.')})}
 ptsSync();render();timerTick();acctBoot();
-rvPoolFetch();(function(){['https://www.youtube-nocookie.com','https://i.ytimg.com','https://www.youtube.com'].forEach(function(u){var l=document.createElement('link');l.rel='preconnect';l.href=u;if(u.indexOf('i.ytimg')<0)l.crossOrigin='';document.head.appendChild(l)})})();setTimeout(function(){try{if(S.mine&&ui.tab!=='reels')rvBuild()}catch(e){}},900);
+rvPoolFetch();setTimeout(function(){['https://www.youtube-nocookie.com','https://i.ytimg.com','https://www.youtube.com'].forEach(function(u){var l=document.createElement('link');l.rel='preconnect';l.href=u;if(u.indexOf('i.ytimg')<0)l.crossOrigin='';document.head.appendChild(l)})},2500);setTimeout(function(){var go=function(){try{if(S.mine&&ui.tab!=='reels'&&!document.getElementById('rvh'))rvBuild()}catch(e){}};if(window.requestIdleCallback)requestIdleCallback(go,{timeout:2000});else go()},2500);
 })();
 </script>
 <script>(function(){var b=document.createElement('button');b.type='button';b.className='tgl';var r=document.documentElement,m=document.querySelector('meta[name=theme-color]');
