@@ -570,6 +570,18 @@ html[data-theme=dark] .chday span{background:rgba(30,45,70,.8)}
 .zaf textarea{flex:1;min-width:0;box-sizing:border-box;resize:none;height:44px;line-height:1.5;overflow:hidden;scrollbar-width:none;border:0;outline:0;background:transparent;padding:10px 6px;font:inherit;font-size:16px;color:var(--ink)}
 .zaf .zab{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.zaf .zab svg{width:22px;height:22px}.zaf .zaat{background:var(--sand);color:var(--ink)}.zaf .zasd{background:linear-gradient(135deg,#c9a96a,#9a7b45);color:#14233a}.zaf .zab:disabled{opacity:.45}
 .zaid{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--ink2);animation:zaid 1s infinite alternate}.zaid:nth-child(2){animation-delay:.2s}.zaid:nth-child(3){animation-delay:.4s}@keyframes zaid{from{opacity:.25}to{opacity:1}}@media (prefers-reduced-motion:reduce){.zaid,.zar{animation:none}}
+:root:not([data-theme=dark]){--teal:#7f622b}
+:root:not([data-theme=dark]) .plb{color:#7f622b}
+.ptsc .sub{color:rgba(255,255,255,.78)}
+[data-theme=dark] .ustplus,[data-theme=dark] .hhome .stories .ustplus{color:#14233a}
+:root:not([data-theme=dark]) .ssub,:root:not([data-theme=dark]) .sbox b,:root:not([data-theme=dark]) .ssub{color:#7f622b}
+:root:not([data-theme=dark]) .btn.dng{color:#b03a3a;border-color:#b03a3a}
+:root:not([data-theme=dark]) .logoutbtn{color:#b03a3a}
+[data-theme=dark] .logoutbtn{color:#e8787a}
+:root:not([data-theme=dark]) .zldir[style*="rgb(46, 139, 87)"]{color:#1f6b3f!important}
+[data-theme=dark] .zldir[style*="rgb(46, 139, 87)"]{color:#6fdc9b!important}
+[data-theme=dark] .zldir[style*="rgb(90, 74, 34)"]{color:var(--ink)!important}
+[data-theme=dark] .zldir[style*="rgb(179, 38, 62)"]{color:#ff9aaa!important}
 </style>
 
 <div id="th-loader" aria-label="جاري التحميل">
@@ -590,7 +602,7 @@ html[data-theme=dark] .chday span{background:rgba(30,45,70,.8)}
 <script>
 (function(){
 'use strict';
-var UPDATED='السبت ٢٨ نوفمبر ٦:٢٧ م';
+var UPDATED='السبت ٢٨ نوفمبر ٧:١١ م';
 function verCheck(){try{fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var UPDATED='([^']*)'/);if(m&&m[1]!==UPDATED&&sessionStorage.getItem('srTried')!==m[1]){sessionStorage.setItem('srTried',m[1]);location.replace(location.pathname+'?v='+Date.now())}}).catch(function(){})}catch(e){}}
 setInterval(function(){if(!document.hidden){frPoll();chUnread()}},30000);setTimeout(function(){frPoll();chUnread()},4000);setTimeout(verCheck,1500);setInterval(verCheck,300000);document.addEventListener('visibilitychange',function(){if(!document.hidden)verCheck()});
 var DAYS=[[6,'السبت'],[0,'الأحد'],[1,'الاثنين'],[2,'الثلاثاء'],[3,'الأربعاء'],[4,'الخميس'],[5,'الجمعة']];
