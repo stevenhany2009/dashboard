@@ -659,10 +659,18 @@ img{border-radius:inherit}
 nav{transform:translateZ(0);will-change:transform}
 nav button:active{transform:none!important}
 @media (prefers-reduced-motion:reduce){#screen.zin{animation:none!important}}
+
+#th-loader .zlg{animation:zlbo 1s cubic-bezier(.3,0,.4,1) infinite!important;transform-origin:50% 100%;will-change:transform;display:flex;flex-direction:column;align-items:center}
+#th-loader .zlv,#th-loader .zlh{animation:none!important}
+#th-loader .zld{animation:none!important;transform-box:view-box!important;transform-origin:0 0!important}
+#th-loader .zlsh{display:block;width:60px;height:8px;border-radius:50%;background:rgba(0,0,0,.35);margin-top:10px;animation:zlsw 1s cubic-bezier(.3,0,.4,1) infinite;will-change:transform}
+@keyframes zlbo{0%{transform:translateY(0) scale(1.12,.86)}12%{transform:translateY(0) scale(.96,1.05)}50%{transform:translateY(-46px) scale(.96,1.05)}88%{transform:translateY(0) scale(.96,1.05)}100%{transform:translateY(0) scale(1.12,.86)}}
+@keyframes zlsw{0%,100%{transform:scale(1)}50%{transform:scale(.55)}}
+@media (prefers-reduced-motion:reduce){#th-loader .zlg,#th-loader .zlsh{animation:none!important}}
 </style>
 
 <div id="th-loader" aria-label="جاري التحميل">
-  <div class="zlg"><svg viewBox="0 0 64 64" width="96" height="96" aria-hidden="true"><defs><linearGradient id="zlgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dfaa"/><stop offset="1" stop-color="#b9954f"/></linearGradient></defs><rect class="zlt" width="64" height="64" rx="20" fill="url(#zlgg)"/><rect class="zlv" x="26" y="13" width="12" height="38" rx="6" fill="#14233a"/><rect class="zlh" x="13" y="26" width="38" height="12" rx="6" fill="#14233a"/><rect class="zld" x="27.5" y="27.5" width="9" height="9" rx="1.5" transform="rotate(45 32 32)" fill="#e8cf9a"/></svg></div>
+  <div class="zlg"><svg viewBox="0 0 64 64" width="104" height="104" aria-hidden="true"><defs><linearGradient id="zlgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dfaa"/><stop offset="1" stop-color="#b9954f"/></linearGradient></defs><rect class="zlv" x="24" y="6" width="16" height="52" rx="8" fill="url(#zlgg)"/><rect class="zlh" x="6" y="24" width="52" height="16" rx="8" fill="url(#zlgg)"/><rect class="zld" x="26.5" y="26.5" width="11" height="11" rx="2" transform="rotate(45 32 32)" fill="#14233a"/></svg><i class="zlsh"></i></div>
   <div class="zlw" dir="ltr">Thanawya <b>Plus</b></div>
   <div class="thlbar"><span></span></div>
 </div>
@@ -680,7 +688,7 @@ nav button:active{transform:none!important}
 <script>
 (function(){
 'use strict';
-var UPDATED='الأحد ٢٩ نوفمبر ١٢:١٣ ص';
+var UPDATED='الأحد ٢٩ نوفمبر ١٢:١٧ ص';
 function verCheck(){try{fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var UPDATED='([^']*)'/);if(m&&m[1]!==UPDATED&&sessionStorage.getItem('srTried')!==m[1]){sessionStorage.setItem('srTried',m[1]);location.replace(location.pathname+'?v='+Date.now())}}).catch(function(){})}catch(e){}}
 setInterval(function(){if(!document.hidden){frPoll();chUnread()}},30000);setTimeout(function(){frPoll();chUnread()},4000);setTimeout(verCheck,1500);setInterval(verCheck,300000);document.addEventListener('visibilitychange',function(){if(!document.hidden)verCheck()});
 var DAYS=[[6,'السبت'],[0,'الأحد'],[1,'الاثنين'],[2,'الثلاثاء'],[3,'الأربعاء'],[4,'الخميس'],[5,'الجمعة']];
