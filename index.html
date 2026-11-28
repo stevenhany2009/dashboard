@@ -634,11 +634,28 @@ img{border-radius:inherit}
 /* profile */
 .phero,.ptsc{box-shadow:0 8px 18px rgba(13,24,43,.35),inset 0 1px 0 rgba(255,255,255,.12)!important}
 .hhome>.htop .brand,.hhome>.htop .brand span{color:#fff!important}.hhome>.htop .brand .zhpl,.hhome>.htop .brand b{color:#e0c68a!important}
+
+#th-loader{background:linear-gradient(160deg,#1b3050,#0b1424)!important;gap:20px!important}
+#th-loader .zlg{animation:zlf 1.8s ease-in-out infinite;will-change:transform}
+#th-loader .zlv,#th-loader .zlh{transform-box:fill-box;transform-origin:center;animation:zlp 1.8s ease-in-out infinite}
+#th-loader .zlh{animation-delay:.15s}
+#th-loader .zld{transform-box:fill-box;transform-origin:center;animation:zld 1.8s ease-in-out infinite}
+#th-loader .zlw{font-family:system-ui,-apple-system,sans-serif;font-size:24px;font-weight:800;letter-spacing:-.3px;color:#fff;animation:zlu .7s .15s ease both}
+#th-loader .zlw b{color:#e0c68a}
+#th-loader .thlbar{width:120px;height:3px;border-radius:3px;background:rgba(224,198,138,.2);overflow:hidden}
+#th-loader .thlbar span{display:block;width:45%;height:100%;border-radius:3px;background:#e0c68a;animation:zls 1.2s ease-in-out infinite}
+@keyframes zlf{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes zlp{0%,100%{transform:scale(1)}50%{transform:scale(.9,1.04)}}
+@keyframes zld{0%,100%{transform:rotate(45deg) scale(1);opacity:1}50%{transform:rotate(45deg) scale(1.5);opacity:.75}}
+@keyframes zls{0%{transform:translateX(-120%)}100%{transform:translateX(260%)}}
+@keyframes zlu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#th-loader *{animation:none!important}}
 </style>
 
 <div id="th-loader" aria-label="جاري التحميل">
-  <div class="th-ring"></div>
-  <div class="th-title">LOADING<span class="th-dots"></span></div>
+  <div class="zlg"><svg viewBox="0 0 64 64" width="96" height="96" aria-hidden="true"><defs><linearGradient id="zlgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dfaa"/><stop offset="1" stop-color="#b9954f"/></linearGradient></defs><rect class="zlt" width="64" height="64" rx="20" fill="url(#zlgg)"/><rect class="zlv" x="26" y="13" width="12" height="38" rx="6" fill="#14233a"/><rect class="zlh" x="13" y="26" width="38" height="12" rx="6" fill="#14233a"/><rect class="zld" x="27.5" y="27.5" width="9" height="9" rx="1.5" transform="rotate(45 32 32)" fill="#e8cf9a"/></svg></div>
+  <div class="zlw" dir="ltr">Thanawya <b>Plus</b></div>
+  <div class="thlbar"><span></span></div>
 </div>
 
 <script>
@@ -654,7 +671,7 @@ img{border-radius:inherit}
 <script>
 (function(){
 'use strict';
-var UPDATED='السبت ٢٨ نوفمبر ١١:٥٥ م';
+var UPDATED='الأحد ٢٩ نوفمبر ١٢:١١ ص';
 function verCheck(){try{fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var UPDATED='([^']*)'/);if(m&&m[1]!==UPDATED&&sessionStorage.getItem('srTried')!==m[1]){sessionStorage.setItem('srTried',m[1]);location.replace(location.pathname+'?v='+Date.now())}}).catch(function(){})}catch(e){}}
 setInterval(function(){if(!document.hidden){frPoll();chUnread()}},30000);setTimeout(function(){frPoll();chUnread()},4000);setTimeout(verCheck,1500);setInterval(verCheck,300000);document.addEventListener('visibilitychange',function(){if(!document.hidden)verCheck()});
 var DAYS=[[6,'السبت'],[0,'الأحد'],[1,'الاثنين'],[2,'الثلاثاء'],[3,'الأربعاء'],[4,'الخميس'],[5,'الجمعة']];
