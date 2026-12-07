@@ -1,5 +1,5 @@
 /* Kiahk tasbeha deck service worker */
-const CACHE='kiahk-deck-v8';
+const CACHE='kiahk-deck-v9';
 const ASSETS=['./','./index.html','./fonts.css','./deck-1.js','./deck-2.js','./deck-3.js','./deck-4.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./ch-mark.svg'];
 self.addEventListener('install',function(e){
  self.skipWaiting();
