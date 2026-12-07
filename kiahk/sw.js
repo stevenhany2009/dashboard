@@ -1,5 +1,6 @@
 /* Kiahk tasbeha deck service worker */
-const CACHE='kiahk-deck-v9';
+const CACHE='kiahk-deck-v10';
+const CACHE_PREFIX='kiahk-deck-';
 const ASSETS=['./','./index.html','./fonts.css','./deck-1.js','./deck-2.js','./deck-3.js','./deck-4.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./ch-mark.svg'];
 self.addEventListener('install',function(e){
  self.skipWaiting();
@@ -7,7 +8,7 @@ self.addEventListener('install',function(e){
 });
 self.addEventListener('activate',function(e){
  e.waitUntil(caches.keys().then(function(keys){
- return Promise.all(keys.filter(function(k){return k!==CACHE;}).map(function(k){return caches.delete(k);}));
+ return Promise.all(keys.filter(function(k){return k.indexOf(CACHE_PREFIX)===0&&k!==CACHE;}).map(function(k){return caches.delete(k);}));
  }).then(function(){return self.clients.claim();}));
 });
 self.addEventListener('fetch',function(e){
