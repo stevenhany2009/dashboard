@@ -1,5 +1,5 @@
 // Offline cache for the prayer deck. Everything (fonts, images, code) is inside the HTML file itself.
-const CACHE = 'prayer-deck-v2';
+const CACHE = 'prayer-deck-v3';
 const CACHE_PREFIX = 'prayer-deck-';
 const CORE = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (event) => {
