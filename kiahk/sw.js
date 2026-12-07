@@ -1,5 +1,5 @@
 // Offline cache for the Kiahk tasbeha deck. Fonts, art and text all live inside index.html.
-const CACHE = 'kiahk-deck-v1';
+const CACHE = 'kiahk-deck-v3';
 const CORE = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => Promise.all(CORE.map((url) => cache.add(url).catch(() => undefined)))).then(() => self.skipWaiting()));
