@@ -401,7 +401,10 @@ html,body{margin:0;height:100%;background:#04030a;overflow:hidden}
 .st-stage[data-place="a"] .ch-name{width:17cqw;white-space:normal;text-align:right;line-height:1.7}
 /* B: centred above the apse, one line under the medallion */
 .st-stage[data-place="b"] .ch{left:50%;top:4.7cqw;transform:translateX(-50%);flex-direction:row;align-items:center;gap:1.35cqw;text-align:right}
-.st-stage[data-place="b"] .ch-med{width:6.9cqw;height:6.9cqw}
+.st-stage[data-place="b"] .ch-med{width:6.25cqw;height:6.25cqw}
+/* b: image and rim insets as percentages so the face keeps its proportion inside the smaller circle */
+.st-stage[data-place="b"] .ch-med .ch-img{inset:7.25%;width:85.5%;height:85.5%}
+.st-stage[data-place="b"] .ch-med::after{inset:4.35%}
 .st-stage[data-place="b"] .ch-name{font-size:1.33cqw}
 .st-stage[data-place="b"] .st-panel-in{flex-direction:column;justify-content:center;gap:1.2cqw;padding-top:8.8cqw}
 .st-stage[data-place="b"] .st-panel-in:has(.st-body.is-menu){padding-top:8.8cqw}
