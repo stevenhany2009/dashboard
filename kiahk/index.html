@@ -309,17 +309,17 @@ html,body{margin:0;height:100%;background:#04030a;overflow:hidden}
 .st-foot::before{content:"";position:absolute;left:5.2cqw;right:5.2cqw;top:0;height:1px;
   background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--acc) 30%,transparent) 14%,
     color-mix(in srgb,var(--acc) 58%,transparent) 50%,color-mix(in srgb,var(--acc) 30%,transparent) 86%,transparent)}
-.st-foot-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1fr);
+.st-foot-in{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);width:100%;
   align-items:center;gap:1.6cqw;height:3.4cqw}
 .st-zone{display:flex;align-items:center;gap:.9cqw;min-width:0;pointer-events:auto}
-.st-zone-l{justify-content:flex-start}
+.st-zone-l{justify-content:flex-start;padding-inline-start:2.8cqw}
 .st-zone-c{justify-content:center;gap:.8cqw}
-.st-zone-r{justify-content:flex-end}
+.st-zone-r{justify-content:flex-end;padding-inline-end:2.2cqw}
 .st-count{font-size:1.62cqw;color:color-mix(in srgb,var(--acc) 96%,#fff 6%);text-shadow:0 .1cqw .7cqw rgba(0,0,0,.8);font-variant-numeric:tabular-nums;
   letter-spacing:.02em;white-space:nowrap;padding:0 .2cqw}
-.st-mark{display:inline-flex;align-items:center;gap:.75cqw;min-width:0;max-width:100%;
-  color:color-mix(in srgb,var(--acc) 88%,transparent);font-size:1.34cqw}
-.st-mark .pr-mark-t{white-space:nowrap;max-width:48cqw}
+.st-mark{display:inline-flex;align-items:center;gap:.75cqw;min-width:0;max-width:none;overflow:visible;text-overflow:clip;
+  color:color-mix(in srgb,var(--acc) 88%,transparent);font-size:1.5cqw}
+.st-mark .pr-mark-t{white-space:nowrap;max-width:none;overflow:visible;text-overflow:clip}
 .st-mark small{font-size:.86em;opacity:.62;font-variant-numeric:tabular-nums;white-space:nowrap}
 .st-pill,.st-ibtn{all:unset;box-sizing:border-box;cursor:pointer;height:3.4cqw;display:inline-flex;align-items:center;justify-content:center;
   color:color-mix(in srgb,var(--acc) 92%,transparent);border:1px solid color-mix(in srgb,var(--acc) 34%,transparent);
@@ -382,8 +382,37 @@ html,body{margin:0;height:100%;background:#04030a;overflow:hidden}
 #fsBtn svg{width:1.5cqw;height:1.5cqw}
 #fsBtn:hover{border-color:color-mix(in srgb,var(--acc) 78%,transparent);background:color-mix(in srgb,var(--acc) 20%,#0b0618);box-shadow:0 0 1.6cqw color-mix(in srgb,var(--acc) 26%,transparent)}
 
+/* ================= church name + medallion (frame chrome) ================= */
+.ch{position:absolute;z-index:8;display:flex;align-items:center;gap:1.1cqw;pointer-events:none;
+  color:color-mix(in srgb,var(--acc) 92%,#fff 6%)}
+.ch-med{flex:0 0 auto;width:6.2cqw;height:6.2cqw;display:block;
+  filter:drop-shadow(0 0 1.2cqw color-mix(in srgb,var(--acc) 26%,transparent))}
+.ch-med svg{width:100%;height:100%;display:block}
+.ch-med::after{content:""}
+.ch-name{font-family:"Reem Kufi",Amiri,serif;font-size:1.2cqw;line-height:1.55;letter-spacing:.01em;
+  text-shadow:0 .1cqw .7cqw rgba(0,0,0,.85);white-space:nowrap}
+/* A: letterhead top-left, two lines beside the medallion */
+.st-stage[data-place="a"] .ch{left:5.2cqw;top:5.4cqw;align-items:flex-start}
+.st-stage[data-place="a"] .ch-name{width:17cqw;white-space:normal;text-align:right;line-height:1.7}
+/* B: centred above the apse, one line under the medallion */
+.st-stage[data-place="b"] .ch{left:50%;top:4.9cqw;transform:translateX(-50%);flex-direction:column;gap:.5cqw;text-align:center}
+.st-stage[data-place="b"] .ch-med{width:7.8cqw;height:7.8cqw}
+.st-stage[data-place="b"] .ch-name{font-size:1.5cqw}
+.st-stage[data-place="b"] .st-panel-in{flex-direction:column;justify-content:center;gap:1.2cqw;padding-top:10.4cqw}
+.st-stage[data-place="b"] .st-panel-in:has(.st-body.is-menu){padding-top:10.4cqw}
+.st-stage[data-place="b"] .st-panel-in:has(.st-body.is-menu)::before{display:none}
+.st-stage[data-place="b"] .st-panel-in::before{position:static;top:auto;bottom:auto;left:auto;right:auto;flex:0 0 auto;max-width:100%;margin:0 auto}
+.st-stage[data-place="b"] .ch-name{white-space:nowrap}
+/* C: bottom-left stacked above the bar */
+.st-stage[data-place="c"] .ch{left:5.2cqw;bottom:19.5cqw;flex-direction:column;align-items:flex-start;gap:.5cqw}
+.st-stage[data-place="c"] .ch-name{width:13.4cqw;white-space:normal;line-height:1.6;text-align:left}
+/* keep the towers clear of whichever corner carries the name */
+.st-stage[data-place="a"] .twr.is-l{top:19%}
+.st-stage[data-place="c"] .twr.is-l{height:50%}
+.st-stage[data-place="b"] .sc-lamps .lamp:nth-child(2){display:none}
+
 </style></head>
-<body><div id="root"><div class="st-stage" id="stage" dir="rtl" lang="ar" role="region" aria-label="عارض تسبحة كيهك" tabindex="0">
+<body><div id="root"><div class="st-stage" id="stage" data-place="b" dir="rtl" lang="ar" role="region" aria-label="عارض تسبحة كيهك" tabindex="0">
 <div class="st-base" aria-hidden="true"></div>
 <div class="st-glow" aria-hidden="true"><div class="st-glow-inner"></div></div>
 <div class="st-sky" id="sky" aria-hidden="true"></div>
@@ -461,6 +490,35 @@ html,body{margin:0;height:100%;background:#04030a;overflow:hidden}
 <div class="sc sc-towers" aria-hidden="true"><div class="twr is-l"><i class="cross"></i><span class="bellwrap"><i></i></span></div><div class="twr is-r"><i class="cross"></i><span class="bellwrap"><i></i></span></div></div>
 <div class="sc sc-smoke" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="sc sc-petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+<div class="ch" aria-hidden="false">
+  <span class="ch-med">
+    <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="58" cy="40" r="24"/>
+  <circle cx="58" cy="40" r="28" stroke-dasharray="1.6 5" opacity=".9"/>
+  <path d="M58 8 v6 M55 11 h6" opacity=".95"/>
+  <path d="M44 44 C44 32 50 25 58 25 C67 25 72 33 72 42 C72 47 71 50 69 53"/>
+  <path d="M44 44 C44 51 46 56 49 59"/>
+  <path d="M58 25 C51 27 46 33 45 40"/>
+  <path d="M49 40 C51 38 54 38 56 40"/>
+  <path d="M62 39 C64 37 67 37 69 39"/>
+  <circle cx="52" cy="42" r="1.3" fill="#e9c77e" stroke="none"/>
+  <circle cx="65" cy="41" r="1.3" fill="#e9c77e" stroke="none"/>
+  <path d="M59 42 C60 46 60 49 58 50"/>
+  <path d="M55 53 C57 54 59 54 61 53"/>
+  <path d="M49 57 C48 68 52 80 58 90 C64 80 69 68 69 56"/>
+  <path d="M53 60 C53 70 55 79 58 85 M64 60 C64 70 61 79 58 85"/>
+  <path d="M26 106 C26 90 39 76 58 74 C77 76 90 90 90 106"/>
+  <path d="M58 74 L58 90"/>
+  <path d="M41 84 C47 90 51 98 53 106 M75 84 C69 90 65 98 63 106"/>
+  <path d="M78 88 h20 v18 h-20 z"/>
+  <path d="M78 92 h20 M84 96 h9 M84 100 h9"/>
+  <path d="M88 94 v6 M86 96 h4" opacity=".9"/>
+  <path d="M74 86 C76 90 77 93 77 97"/>
+</svg>
+  </span>
+  <span class="ch-name">كنيسة الشهيد العظيم مارمرقس الأولى ببني عديات</span>
+</div>
 
 <div class="st-foot">
   <div class="st-foot-in">
@@ -600,15 +658,18 @@ function buildBody(s){
 }
 function fitBody(b){
   var box=panelIn.getBoundingClientRect();
-  var availH=box.height, availW=box.width;
+  var pcs=getComputedStyle(panelIn);
+  var availH=box.height-(parseFloat(pcs.paddingTop)||0)-(parseFloat(pcs.paddingBottom)||0);
+  var availW=box.width-(parseFloat(pcs.paddingLeft)||0)-(parseFloat(pcs.paddingRight)||0);
   b.style.setProperty('--fit','1');
+  var isMenu=b.classList.contains('is-menu');
   var over=function(){
     var r=b.getBoundingClientRect();
-    return r.height>availH-1||r.width>availW-1;
+    return isMenu?(r.width>availW+2):(r.height>availH+2||r.width>availW+2);
   };
   var m=1,guard=0;
   while(over()&&m>0.4&&guard++<26){ m=Math.round((m-0.035)*1000)/1000; b.style.setProperty('--fit',String(m)); }
-  if(b.classList.contains('is-menu')){
+  if(isMenu){
     var grid=b.querySelector('.pr-mgrid'), gm=0;
     while(grid&&grid.scrollHeight>grid.clientHeight+2&&m>0.5&&gm++<20){
       m=Math.round((m-0.03)*1000)/1000;
@@ -641,7 +702,8 @@ function updateChrome(i){
   var s=Fn[i], si=secIndex(i);
   countEl.textContent=AR(i+1)+' من '+AR(Fn.length);
   markNum.textContent=AR(si+1)+'/'+AR(Ba.length);
-  markTxt.textContent=Ba[si][1];
+  markTxt.textContent=String(Ba[si][1]||'').replace(/\s+/g,' ').trim();
+  fitFoot();
   bar.style.width=(((i+1)/Fn.length)*100).toFixed(2)+'%';
   if(s.nav){srcMenuBtn.hidden=false;srcMenuBtn.dataset.to=s.nav;}
   else srcMenuBtn.hidden=true;
@@ -652,6 +714,22 @@ function updateChrome(i){
   }catch(e){}
   visited.add(i);
   try{localStorage.setItem('kiahk-visited-v1',JSON.stringify(Array.from(visited).slice(-4000)));}catch(e){}
+}
+function fitFoot(){
+  if(!markTxt) return;
+  markTxt.style.fontSize='';
+  var row=document.querySelector('.st-foot-in');
+  var zl=document.querySelector('.st-zone-l'), zr=document.querySelector('.st-zone-r');
+  var pad=34;
+  var room=row?row.clientWidth-((zl?zl.offsetWidth:0)+(zr?zr.offsetWidth:0))-pad:520;
+  var maxW=room-(markNum?markNum.offsetWidth:0);
+  if(maxW<40) maxW=40;
+  var w=markTxt.offsetWidth||0;
+  if(w>maxW){
+    var base=parseFloat(getComputedStyle(markTxt).fontSize)||16;
+    var fs=Math.max(base*0.6, base*maxW/w);
+    markTxt.style.fontSize=fs.toFixed(2)+'px';
+  }
 }
 function go(i,d){
   i=Math.max(0,Math.min(Fn.length-1,i));
@@ -786,6 +864,7 @@ function size(){
   st.setProperty('--stage-w',Math.floor(w<=640?Math.min(w,h*0.8):Math.min(w,h*16/9))+'px');
   var b=panelIn.firstElementChild;
   if(b) fitBody(b);
+  fitFoot();
 }
 size();
 window.addEventListener('resize',function(){size();});
