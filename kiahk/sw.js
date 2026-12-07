@@ -1,6 +1,6 @@
 // Offline cache for the Kiahk tasbeha deck. Fonts, art and text all live inside index.html.
-const CACHE = 'kiahk-deck-v3';
-const CORE = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'kiahk-deck-v4';
+const CORE = ['./', 'index.html', 'fonts.css', 'deck-1.js', 'deck-2.js', 'deck-3.js', 'deck-4.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => Promise.all(CORE.map((url) => cache.add(url).catch(() => undefined)))).then(() => self.skipWaiting()));
 });
@@ -21,7 +21,7 @@ self.addEventListener('fetch', (event) => {
     if (hit) { event.waitUntil(update); return hit; }
     const res = await update;
     if (res) return res;
-    if (req.mode === 'navigate') { const any = await cache.match('./') || (await cache.keys()).length && await cache.match((await cache.keys()).find((k) => /\.html?$|\/$/.test(new URL(k.url).pathname))); if (any) return any; }
+    if (req.mode === 'navigate') { const any = await cache.match('./') || (await cache.keys()).length && await cache.match((await cache.keys()).find((k) => /\\.html?$|\\/$/.test(new URL(k.url).pathname))); if (any) return any; }
     return new Response('offline', { status: 503 });
   })());
 });
