@@ -1,0 +1,208 @@
+name: Page split (one-shot)
+# Splits the root index.html into a thin shell plus chunk files, generated from
+# the byte-exact backup so the pieces provably reassemble into the old page.
+# mode=build writes the chunk files and preview.html; mode=publish also writes index.html.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'build (chunks + preview.html) or publish (also replace index.html)'
+        default: build
+        required: true
+  push:
+    paths:
+      - '.github/workflows/page-split.yml'
+permissions:
+  contents: write
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require the byte-exact backup
+        run: |
+          set -euo pipefail
+          test -f index-original-2026-12-08.html
+          GOT=$(git hash-object index-original-2026-12-08.html)
+          echo "backup blob: $GOT"
+          test "$GOT" = "375e6e29aa0345ef3aaaed7b8c91bb0ad7bb5597"
+      - name: Generate the split page
+        run: |
+          set -euo pipefail
+          cat > /tmp/page_split.py <<'PYPY'
+          # -*- coding: utf-8 -*-
+          """Split the dashboard root index.html into a thin shell plus chunk files.
+
+          Source of truth: index.orig.html (byte-exact copy of the pre-split page,
+          git blob 375e6e29aa0345ef3aaaed7b8c91bb0ad7bb5597).
+
+          Outputs (repo root): styles.css, app-1.js, app-2.js, app-3.js,
+          preview.html, index.html.
+
+          The script proves the split is lossless: reassembling the pieces must give
+          back the source, except for the two intentional edits (UPDATED bumped, reels
+          JSON loader added).
+          """
+          import hashlib, os, sys
+
+          SRC = 'index-original-2026-12-08.html'
+          OUT = '.'
+          VER = '2026-12-08a'
+          OLD_UPDATED = "var UPDATED='\u0627\u0644\u0623\u062d\u062f \u0662\u0669 \u0646\u0648\u0641\u0645\u0628\u0631 \u0661\u0662:\u0664\u0666 \u0635';"
+          NEW_UPDATED = "var UPDATED='\u0627\u0644\u062b\u0644\u0627\u062b\u0627\u0621 \u0668 \u062f\u064a\u0633\u0645\u0628\u0631 \u0665:\u0663\u0665 \u0645';"
+
+          REELS_PATCH = r"""
+          /* reels-study.json: reels are maintained in that JSON file, so a new reel is a
+             JSON commit only. The inline REELS array above stays as the fallback when the
+             fetch fails or returns nothing usable. */
+          var REELS_SRC='inline';
+          function reelsStudyMerge(j){
+           try{
+            if(!j||!Array.isArray(j.study))return false;
+            var out=[],seen={};
+            j.study.forEach(function(e){
+             if(!e||typeof e!=='object')return;
+             var id=String(e.id||'');
+             if(!/^[A-Za-z0-9_-]{6,20}$/.test(id)||seen[id])return;
+             var t=String(e.t||'');if(!t)return;
+             seen[id]=1;
+             out.push({t:t,title:String(e.title||''),url:'https://www.youtube.com/shorts/'+id,d:String(e.d||'').slice(0,10)});
+            });
+            if(!out.length)return false;
+            REELS.forEach(function(r){var id=reelId(r.url);if(id&&!seen[id]){seen[id]=1;out.push(r)}});
+            REELS=out;REELS_SRC='json';return true;
+           }catch(e){return false}
+          }
+          function reelsStudyLoad(){try{fetch('reels-study.json?c='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(reelsStudyMerge(j)){var a=document.activeElement;if(!(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')))render()}}).catch(function(){})}catch(e){}}
+          setTimeout(reelsStudyLoad,600);
+          """
+
+          BOUND_A = 'function zProve(t){'
+          BOUND_B = 'function zlHome(){'
+          APP_OPEN = "<script>\n(function(){\n'use strict';\n"
+          APP_CLOSE = "\n})();\n</script>"
+
+
+          def blob_sha(data: bytes) -> str:
+              h = hashlib.sha1()
+              h.update(b'blob %d\0' % len(data))
+              h.update(data)
+              return h.hexdigest()
+
+
+          def main():
+              src = open(SRC, 'rb').read().decode('utf-8')
+
+              # ---- edit 1: bump the page version marker (cache bust for returning clients)
+              assert src.count(OLD_UPDATED) == 1, 'UPDATED line not found exactly once'
+              src1 = src.replace(OLD_UPDATED, NEW_UPDATED, 1)
+
+              # ---- edit 2: reels JSON loader, inserted right after the inline REELS array
+              lines = src1.split('\n')
+              idx = [i for i, l in enumerate(lines) if l.startswith('var REELS=[')]
+              assert len(idx) == 1, 'inline REELS declaration not found exactly once'
+              assert lines[idx[0]].rstrip().endswith('];'), 'REELS is not a single line'
+              lines.insert(idx[0] + 1, REELS_PATCH.strip('\n'))
+              src2 = '\n'.join(lines)
+
+              # ---- the page must differ from the original only by those two edits
+              back = src2.replace(REELS_PATCH.strip('\n') + '\n', '', 1).replace(NEW_UPDATED, OLD_UPDATED, 1)
+              assert back == src, 'unexpected drift outside the two intended edits'
+
+              # ---- carve the file up
+              i = src2.index('<style>')
+              j = src2.index('</style>', i) + len('</style>')
+              css = src2[i + len('<style>'):j - len('</style>')]
+              css_block = src2[i:j]
+              assert css_block == '<style>' + css + '</style>'
+
+              k = src2.index(APP_OPEN)
+              e = src2.index(APP_CLOSE, k)
+              body = src2[k + len(APP_OPEN):e]
+              app_block = src2[k:e + len(APP_CLOSE)]
+              first, body = body.split('\n', 1)
+              assert first == NEW_UPDATED, first
+              assert body.startswith('function verCheck('), body[:40]
+              assert body.rstrip().endswith("},2500);") or body.rstrip().endswith(')'), body[-60:]
+
+              blines = body.split('\n')
+              ia = [n for n, l in enumerate(blines) if l.startswith(BOUND_A)]
+              ib = [n for n, l in enumerate(blines) if l.startswith(BOUND_B)]
+              assert len(ia) == 1 and len(ib) == 1, (ia, ib)
+              a, b = ia[0], ib[0]
+              p1, p2, p3 = blines[:a], blines[a:b], blines[b:]
+
+              def part(chunk):
+                  text = "'use strict';\n" + '\n'.join(chunk)
+                  if not text.endswith('\n'):
+                      text += '\n'
+                  return text
+
+              app1, app2, app3 = part(p1), part(p2), part(p3)
+
+              # ---- the shell
+              link_tag = '<link rel="stylesheet" href="styles.css?v=%s">' % VER
+              shell = src2[:i] + link_tag + src2[j:]
+              scripts = ("<script>var UPDATED_ANCHOR</script>\n"
+                         "<script src=\"app-1.js?v=%s\"></script>\n"
+                         "<script src=\"app-2.js?v=%s\"></script>\n"
+                         "<script src=\"app-3.js?v=%s\"></script>") % (VER, VER, VER)
+              shell = shell.replace(app_block, scripts, 1)
+              scripts = scripts.replace('var UPDATED_ANCHOR', NEW_UPDATED, 1)
+              shell = shell.replace('var UPDATED_ANCHOR', NEW_UPDATED, 1)
+              assert 'var UPDATED=' in shell and 'app-1.js' in shell and 'app-2.js' in shell
+
+              # ---- lossless check: rebuild the original page from the pieces
+              recon = shell.replace(link_tag, css_block, 1)
+              recon = recon.replace(scripts,
+                                    "<script>\n(function(){\n'use strict';\n"
+                                    + NEW_UPDATED + "\n"
+                                    + '\n'.join(p1) + '\n' + '\n'.join(p2) + '\n' + '\n'.join(p3)
+                                    + "\n})();\n</script>", 1)
+              if recon != src2:
+                  import difflib
+                  d = list(difflib.unified_diff(src2.split('\n'), recon.split('\n'), 'source', 'recon', n=2, lineterm=''))
+                  print('\n'.join(d[:40]))
+                  raise SystemExit('reassembly does not match the patched source')
+
+              # ---- write
+              os.makedirs(OUT, exist_ok=True)
+              files = [('styles.css', css), ('app-1.js', app1), ('app-2.js', app2),
+                       ('app-3.js', app3), ('preview.html', shell)]
+              if os.environ.get('PUBLISH') == '1':
+                  files.append(('index.html', shell))
+              for name, text in files:
+                  with open(os.path.join(OUT, name), 'wb') as f:
+                      f.write(text.encode('utf-8'))
+              print('%-14s %9s  %s' % ('file', 'bytes', 'git blob sha'))
+              for name, text in files:
+                  data = text.encode('utf-8')
+                  print('%-14s %9d  %s' % (name, len(data), blob_sha(data)))
+                  assert len(data) < 250000, name + ' too big for the web editor'
+              print('PUBLISH=%r' % os.environ.get('PUBLISH'))
+              print('source bytes %d, css %d, parts %d/%d/%d' %
+                    (len(src.encode()), len(css.encode()), len(app1.encode()),
+                     len(app2.encode()), len(app3.encode())))
+              print('OK: reassembly matches, all files under 250000 bytes')
+
+
+          if __name__ == '__main__':
+              main()
+          PYPY
+          python3 /tmp/page_split.py
+      - name: Commit
+        run: |
+          set -euo pipefail
+          MODE="${{ github.event.inputs.mode || 'build' }}"
+          echo "mode: $MODE"
+          git config user.name "page-split-bot"
+          git config user.email "page-split-bot@users.noreply.github.com"
+          git add styles.css app-1.js app-2.js app-3.js preview.html
+          if [ "$MODE" = "publish" ]; then PUBLISH=1 python3 /tmp/page_split.py; git add index.html; fi
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          if [ "$MODE" = "publish" ]; then
+            git commit -m "Publish the split page as index.html"
+          else
+            git commit -m "Add the split page chunk files and preview.html"
+          fi
+          git push
