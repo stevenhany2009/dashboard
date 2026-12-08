@@ -1,0 +1,44 @@
+name: Page backup / restore
+# Keeps a byte-exact copy of the pre-split root page so restoring it is one step.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'backup (index.html -> backup file) or restore (backup file -> index.html)'
+        default: backup
+        required: true
+  push:
+    paths:
+      - '.github/workflows/page-backup.yml'
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Backup or restore the root page
+        run: |
+          set -euo pipefail
+          MODE="${{ github.event.inputs.mode || 'backup' }}"
+          BAK=index-original-2026-12-08.html
+          ORIGINAL_BLOB=375e6e29aa0345ef3aaaed7b8c91bb0ad7bb5597
+          git config user.name "page-backup-bot"
+          git config user.email "page-backup-bot@users.noreply.github.com"
+          if [ "$MODE" = "restore" ]; then
+            test -f "$BAK"
+            cp "$BAK" index.html
+            git add index.html
+            git commit -m "Restore index.html from $BAK"
+            git push
+            exit 0
+          fi
+          if [ ! -f "$BAK" ]; then cp index.html "$BAK"; fi
+          GOT=$(git hash-object "$BAK")
+          echo "backup blob: $GOT"
+          echo "original blob: $ORIGINAL_BLOB"
+          test "$GOT" = "$ORIGINAL_BLOB"
+          git add "$BAK"
+          if git diff --cached --quiet; then echo "backup already committed, nothing to do"; exit 0; fi
+          git commit -m "Backup: byte-exact copy of index.html before the page split"
+          git push
