@@ -188,9 +188,35 @@ function rvGo(d){var o=document.getElementById('rvh');if(!o||!rvOpen||o._busy)re
 function rvKey(e){if(ui.tab!=='reels'||!rvOpen)return;if(e.key==='ArrowDown')rvGo(1);else if(e.key==='ArrowUp')rvGo(-1)}
 var RP={pool:(function(){var p=load('dash-rpool.v1',[]);return Array.isArray(p)?p:[]})()},RSEEN=(function(){var p=load('dash-rseen.v1',[]);return Array.isArray(p)?p:[]})(),RSET={},RST=null;RSEEN.forEach(function(v){RSET[v]=1});
 function rvPoolFetch(){try{fetch('reels-pool.json?c='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!Array.isArray(j.items))return;var a=j.items.filter(function(x){return Array.isArray(x)&&/^[A-Za-z0-9_-]{6,20}$/.test(x[0])&&/^[a-z]{2,12}$/.test(x[1])}).slice(0,6000);if(a.length){RP.pool=a;save('dash-rpool.v1',a)}}).catch(function(){})}catch(e){}}
-function rvAll(){var m={},g={};function add(c,r){var id=reelId(r.url);if(!id||m[id])return;m[id]=1;(g[c]=g[c]||[]).push({url:'https://www.youtube.com/shorts/'+id,t:r.t||c,c:c,id:id})}
+function rvAllRaw(){var m={},g={};function add(c,r){var id=reelId(r.url);if(!id||m[id])return;m[id]=1;(g[c]=g[c]||[]).push({url:'https://www.youtube.com/shorts/'+id,t:r.t||c,c:c,id:id})}
  REELS.forEach(function(r){if((S.mine||[]).indexOf(r.t)>=0)add('study',r)});FUNNY.forEach(function(r){add('funny',r)});FOOTBALL.forEach(function(r){add('football',r)});MOTIVATION.forEach(function(r){add('motivation',r)});
  RP.pool.forEach(function(x){add(x[1],{url:'https://www.youtube.com/shorts/'+x[0],t:x[1]})});return g}
+/* Reels filter row: chips are built from the data that exists (teachers with reels, pool categories). */
+var RV_CAT=[['funny','كوميدي'],['football','كورة'],['motivation','تحفيز'],['science','علوم'],['tiktok','تيك توك']];
+function rvAll(){var g=rvAllRaw(),f=ui.rf||'all',o={};
+ if(f==='all')return g;
+ if(f==='study'){if(g.study&&g.study.length){o.study=g.study;return o}return g}
+ if(f!=='study'&&g[f]&&g[f].length){o[f]=g[f];return o}
+ var st=(g.study||[]).filter(function(r){return r.t===f});if(st.length){o.study=st;return o}
+ return g}
+function rvChips(){var g=rvAllRaw(),top=[['all','الكل']],tc=[];
+ if(g.study&&g.study.length){top.push(['study','مذاكرة']);var has={};g.study.forEach(function(r){has[r.t]=1});TEACHERS.forEach(function(T){if(has[T.id])tc.push([T.id,shortName(T)])})}
+ RV_CAT.forEach(function(c){if(g[c[0]]&&g[c[0]].length)top.push(c)});
+ return {top:top,tc:tc}}
+function rvChipSig(){var c=rvChips();return (ui.rf||'all')+'#'+c.top.map(function(x){return x[0]}).join(',')+'#'+c.tc.map(function(x){return x[0]}).join(',')}
+function rvBar(){var c=rvChips(),f=ui.rf||'all';
+ var inStudy=f==='study'||c.tc.some(function(x){return x[0]===f});
+ if(!(f==='all'||inStudy||c.top.some(function(x){return x[0]===f}))){f=ui.rf='all';inStudy=false}
+ var bar=h('div',{class:'rvbar'});
+ function row(items,act,label){var d=h('div',{class:'zhtabs rvf',role:'tablist','aria-label':label});items.forEach(function(t){d.appendChild(h('button',{type:'button',role:'tab',class:'zht','aria-selected':String(t[0]===act),text:t[1],onclick:function(){rvFilter(t[0])}}))});return d}
+ bar.appendChild(row(c.top,inStudy?'study':f,'تصفية الريلز'));
+ if(inStudy&&c.tc.length)bar.appendChild(row([['study','كل المدرسين']].concat(c.tc),f,'المدرّسين'));
+ return bar}
+function rvFilter(v){if((ui.rf||'all')===v)return;var o=document.getElementById('rvh'),rows=o?o.querySelectorAll('.rvf'):[],sl=rows.length?rows[0].scrollLeft:0;
+ ui.rf=v;if(o&&o.parentNode)o.parentNode.removeChild(o);rvOpen=null;ui.ri=0;
+ try{rvBuild(false)}catch(e){}rvShow(true);
+ var r=document.querySelector('#rvh .rvf');if(r)r.scrollLeft=sl;
+ var a=document.querySelectorAll('#rvh .zht[aria-selected=true]');for(var i=0;i<a.length;i++){try{a[i].scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}}}
 function rvPick(n,skip){var g=rvAll(),ks=Object.keys(g),q={},out=[],any=0;
  function fresh(){ks.forEach(function(k){q[k]=g[k].filter(function(r){return !RSET[r.id]&&!skip[r.id]});for(var i=q[k].length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=q[k][i];q[k][i]=q[k][j];q[k][j]=t}});any=0;ks.forEach(function(k){any+=q[k].length})}
  fresh();if(!any&&!Object.keys(skip).length){RSEEN=[];RSET={};rvSeenSave();RP.reset=Date.now();fresh()}
@@ -202,11 +228,11 @@ function rvMore(){if(!rvOpen||rvOpen._mb)return;rvOpen._mb=1;var sk={};rvOpen.li
  p.forEach(function(r){rvOpen.list.push(r)});rvOpen._mb=0}
 function rvSpare(o,ms){setTimeout(function(){var oo=document.getElementById('rvh');if(oo&&oo===o&&o._pls&&o._pls.length<2&&rvOpen){var nid=rvNb(rvOpen.dir||1);if(nid){var sp=rvMkPl(o,nid,true);o._pls.push(sp)}}},ms)}
 function rvBuild(auto){
- var list=rvList(),key=list.map(function(r){return r.url}).join('|'),old=document.getElementById('rvh');
+ var list=rvList(),key=rvChipSig()+'|'+list.map(function(r){return r.url}).join('|'),old=document.getElementById('rvh');
  if(old&&old._k===key)return old;if(old){old.parentNode.removeChild(old);rvOpen=null}
  list=rvPick(30,{});if(!list.length)return null;
  var box=h('div',{id:'rvh',class:'rv rvtab'});box._k=key;rvOpen={list:list,i:0};
- var feed=h('div',{class:'rvfeed'}),trk=h('div',{class:'rvtrk'});box._feed=feed;box._trk=trk;box._sl=[];
+ var feed=h('div',{class:'rvfeed'}),trk=h('div',{class:'rvtrk'});box._feed=feed;box._trk=trk;box._sl=[];box.appendChild(rvBar());
  for(var k=0;k<3;k++){var s=h('div',{class:'rvs'});s.style.top=((k-1)*100)+'%';trk.appendChild(s);box._sl.push(s)}
  feed.appendChild(trk);box.appendChild(feed);document.body.appendChild(box);rvFill(box);
  if(!rvKeyOn){rvKeyOn=true;document.addEventListener('keydown',rvKey)}
