@@ -1,0 +1,29 @@
+{
+  "updated": "2026-12-10T23:49:17.996Z",
+  "subs": [
+    {
+      "endpoint": "https://fcm.googleapis.com/fcm/send/eC9nCJWQFZc:APA91bHd4SgYZqCXZ9ymKjJr2E5H5xtLJoyu3NzkUku3v5sdFuNHqSzD69rXH2O8IWeKmordmoztzM5qsvaJ1C5dfhLQUNoK_NutvN1V1ywhOGjI6TCHY1jpQQAMth0JHs_dr9qxaaE8",
+      "keys": {
+        "p256dh": "BFzRsWyZ0MidQ_KOxTPPq-cPHoSDjEXv9czonNcPFX_wmvufXxVdaAH3MnHLyLszbMGdd69ot3W-vheADUwUxro",
+        "auth": "462tG3pPbLdRXFq8VODY_g"
+      },
+      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Sa"
+    },
+    {
+      "endpoint": "https://fcm.googleapis.com/fcm/send/efvlCzcnS8M:APA91bHQ3ew5uNomRd7dtfcYcAYKgMhMHAFgQNeOm1eMmVmTfcpYcFE0ZhzhW0omy78BYZFTlvrhAe6VCvxfMSPXz6aDG_Wm67ailQNz8gkJy8VnW6WjKdeK01oIE-kY38ukACGxevMD",
+      "keys": {
+        "p256dh": "BKpz3cUqNuY8LAyFJOMU3LxVvhy8NUypyQiLPbaMW77lTCqXEIJzMBOA2CQ7EvcwXTP2HB1LDj3q28k9UA16kl4",
+        "auth": "FzlGCf8iebB4xZdcntd-mg"
+      },
+      "ua": ""
+    },
+    {
+      "endpoint": "https://fcm.googleapis.com/fcm/send/dNiaNCMg6Nw:APA91bGTfJxQGzIv72d9je92gi_W17e77KYKIakxvNH2ULXI45uA3Ov8hdgyGX7OvceVMPfnv9fN51DROa3-6dJ2Y3ZO4vgisWxtOItZ-a9I4xYeubKodCCODUeIHL8PziasfWB2NOZ1",
+      "keys": {
+        "p256dh": "BKjz-nz9QShSLHoUt4PPt_6kk_i_6aI9qIYxzEiqjHRlbsuk0qCcNJjK2U2wHHjSiVxay5XiZGyFCG6ov2V3a3M",
+        "auth": "vxYkj9IZ-uvPm039-Pl8Yw"
+      },
+      "ua": ""
+    }
+  ]
+}
