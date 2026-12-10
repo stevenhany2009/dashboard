@@ -1,0 +1,23 @@
+(function(){if(window.THNotify)return;
+var V='BFF1nKODwPy9tQSl_A7xopFJ2Rk4u0IyanGu1Z0xp0mU1NeaJR4TgT1aPeo2WZn3J1GTNoHUDKb21ebAIsbNUfI',I='https://ntfy.sh/thanawya-plus-push-1ojwtukrbe',F='thn-push.v1',H='thn-push-hide.v1',S='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,B=null;
+function kb(b){b=(b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/');var r=atob(b),o=new Uint8Array(r.length),i=0;for(;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+function post(o){return fetch(I,{method:'POST',body:JSON.stringify(o),headers:{'Content-Type':'text/plain'}})}
+async function sw(){try{await navigator.serviceWorker.register('sw.js',{scope:'./'});return await navigator.serviceWorker.ready}catch(e){return null}}
+function rd(){try{return localStorage.getItem(F)==='1'}catch(e){return 0}}
+function wr(v){try{if(v)localStorage.setItem(F,'1');else localStorage.removeItem(F)}catch(e){}}
+function rep(s){var j=s.toJSON();return post({k:'sub',endpoint:j.endpoint,keys:j.keys})}
+async function enable(){if(!S)return{ok:0,reason:'unsupported'};var p=Notification.permission;if(p!=='granted')p=await Notification.requestPermission();if(p!=='granted')return{ok:0,reason:'denied'};var r=await sw();if(!r)return{ok:0,reason:'sw'};var s=await r.pushManager.getSubscription();if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:kb(V)});await rep(s).catch(function(){});wr(1);hide();return{ok:1,endpoint:s.endpoint}}
+async function resync(){if(!rd()||Notification.permission!=='granted')return;try{var r=await sw();if(!r)return;var s=await r.pushManager.getSubscription();if(s)await rep(s).catch(function(){})}catch(e){}}
+function hide(){if(B&&B.parentNode)B.parentNode.removeChild(B);B=null}
+function show(){if(!S||B)return;try{if(localStorage.getItem(H)==='1')return}catch(e){}if(rd()&&Notification.permission==='granted')return;
+var st=document.createElement('style');
+st.textContent='.thnb{position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:9998;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:linear-gradient(150deg,#22395e,#0d182b);color:#f4efe4;font:13.5px/1.5 system-ui,sans-serif;box-shadow:0 10px 24px rgba(13,24,43,.35);border:1px solid rgba(224,198,138,.35)}.thnb span{flex:1}.thnb button{border:0;border-radius:12px;padding:8px 14px;font:inherit;font-weight:700;background:linear-gradient(160deg,#f0e0b4,#d2b072);color:#14233a}.thnb .n{background:none;color:#c9d3e4;font-size:12px;padding:6px;font-weight:400}';
+document.head.appendChild(st);
+var d=document.createElement('div');d.className='thnb';d.dir='rtl';
+d.innerHTML='<span>عايز إشعار على الموبايل مع كل إعلان جديد؟</span><button type=button data-thn=on>فعّل</button><button type=button class=n data-thn=no>مش دلوقتي</button>';
+d.addEventListener('click',async function(e){var b=e.target.closest('[data-thn]');if(!b)return;
+if(b.dataset.thn==='no'){try{localStorage.setItem(H,'1')}catch(er){}return hide()}
+b.disabled=1;b.textContent='...';var r=await enable();if(!r.ok){b.disabled=0;b.textContent=r.reason==='denied'?'الإشعارات مرفوضة':'حصلت مشكلة';setTimeout(hide,2200)}});
+B=d;document.body.appendChild(d)}
+window.THNotify={enable:enable,state:function(){return rd()?'on':'off'},banner:show};
+if('serviceWorker'in navigator)window.addEventListener('load',function(){resync();setTimeout(show,3500)})})();
