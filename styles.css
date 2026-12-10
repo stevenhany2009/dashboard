@@ -492,10 +492,10 @@ html[data-theme=dark] .chday span{background:rgba(30,45,70,.8)}
 /* reels filter row: same chips as the home screen, floated over the video */
 /* Reels filter strip: dark glass chips over video, navy+gold active state, one radius */
 #rvh>.rvbar{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(100%,calc(100dvh*9/16));z-index:6;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 9px) 0 0;display:flex;flex-direction:column;gap:6px;align-items:stretch;pointer-events:none}
-#rvh>.rvbar:before{content:'';position:absolute;top:0;left:0;right:0;height:calc(100% + 34px);background:linear-gradient(180deg,rgba(6,10,18,.8) 0%,rgba(6,10,18,.52) 45%,rgba(6,10,18,.18) 78%,rgba(6,10,18,0) 100%);pointer-events:none;z-index:-1}
+#rvh>.rvbar:before{content:'';position:absolute;top:0;left:0;right:0;height:calc(100% + 26px);background:linear-gradient(180deg,rgba(6,10,18,.82) 0%,rgba(6,10,18,.66) 58%,rgba(6,10,18,.34) 84%,rgba(6,10,18,0) 100%);pointer-events:none;z-index:-1}
 #rvh .rvbar .zhtabs{pointer-events:auto;min-width:0;max-width:100%;margin:0;padding:0 12px;border:0;gap:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #rvh .rvbar .zhtabs::-webkit-scrollbar{display:none}
-#rvh .rvbar .zht{flex:none;min-height:32px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(11,19,33,.42);-webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);color:rgba(247,241,229,.88);font-size:13px;font-weight:600;line-height:1;box-shadow:none;-webkit-tap-highlight-color:transparent}
+#rvh .rvbar .zht{flex:none;min-height:32px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(9,16,29,.5);-webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);color:rgba(247,241,229,.88);font-size:13px;font-weight:600;line-height:1;box-shadow:none;-webkit-tap-highlight-color:transparent}
 #rvh .rvbar .zht[aria-selected=true]{background:#10192b;border-color:rgba(201,162,39,.85);color:#e8cd8f}
-#rvh .rvbar .rvf+.rvf .zht{min-height:28px;padding:0 12px;font-size:12px;background:rgba(11,19,33,.3);border-color:rgba(255,255,255,.1);color:rgba(247,241,229,.7)}
+#rvh .rvbar .rvf+.rvf .zht{min-height:28px;padding:0 12px;font-size:12px;background:rgba(9,16,29,.42);border-color:rgba(255,255,255,.12);color:rgba(247,241,229,.76)}
 #rvh .rvbar .rvf+.rvf .zht[aria-selected=true]{background:rgba(16,25,43,.72);border-color:rgba(201,162,39,.55);color:#e8cd8f}
