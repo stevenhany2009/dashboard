@@ -1,0 +1,49 @@
+name: Push new announcements
+# One phone notification per new item in feed.json. Payload is the item id only;
+# the service worker reads feed.json itself, so a push can't inject text.
+on:
+  push:
+    paths:
+      - 'feed.json'
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: push-notify
+  cancel-in-progress: false
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Prepare icon
+        run: |
+          set -euo pipefail
+          if [ ! -f icon-192.png ] && [ -f icon-192.png.b64 ]; then
+            base64 -d icon-192.png.b64 > icon-192.png
+            echo "icon-192.png restored from base64"
+          fi
+      - name: Install sender
+        run: npm i --silent --no-audit --no-fund --prefix "$RUNNER_TEMP/deps" web-push@3
+      - name: Send pushes
+        env:
+          NODE_PATH: ${{ runner.temp }}/deps/node_modules
+          VAPID_SUBJECT: 'mailto:stevenhany2030@gmail.com'
+          # Both keys live only in repository secrets (Settings -> Secrets and variables -> Actions).
+          # Nothing secret is ever committed.
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          INBOX: thanawya-plus-push-1ojwtukrbe
+        run: node tools/send_push.mjs
+      - name: Save subscriptions and state
+        run: |
+          set -euo pipefail
+          git config user.name "notify-bot"
+          git config user.email "notify-bot@users.noreply.github.com"
+          git add -A push-subs.json push-state.json icon-192.png
+          git diff --cached --quiet || (git commit -m "Update push subscriptions/state" && git push)
