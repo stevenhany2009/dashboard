@@ -1,0 +1,15 @@
+{
+  "name": "Thanawya Plus",
+  "short_name": "Thanawya+",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#0d1522",
+  "theme_color": "#1b3050",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }
+  ]
+}
