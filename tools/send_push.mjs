@@ -4,8 +4,8 @@ import crypto from'node:crypto';
 import{createRequire}from'node:module';
 const req=createRequire(import.meta.url),webpush=req('web-push'),E=process.env;
 const INBOX=E.INBOX||'thanawya-plus-push-1ojwtukrbe',SUBS='push-subs.json',STATE='push-state.json';
-if(!E.VAPID_PUBLIC_KEY||!E.VAPID_PRIVATE_KEY){console.error('VAPID secrets are not set');process.exit(1)}
-const PK=E.VAPID_PUBLIC_KEY;
+const PK='BN7Zd8mKRpVSoxvIQ8jeBgrGxHxS4gdBnNAHbdSZDgFxPxDX03kGPz0pvR1muZ5Bd2YVZbzQ2IB2c9NTqEGjlKY'; // Must match the public key in push.js.
+if(!E.VAPID_PRIVATE_KEY){console.error('VAPID private key secret is not set');process.exit(1)}
 webpush.setVapidDetails(E.VAPID_SUBJECT,PK,E.VAPID_PRIVATE_KEY);
 const K=crypto.createHash('sha256').update(E.VAPID_PRIVATE_KEY).digest(),ALG='aes-256-gcm';
 const enc=a=>{const i=crypto.randomBytes(12),c=crypto.createCipheriv(ALG,K,i),d=Buffer.concat([c.update(JSON.stringify(a)),c.final()]);return JSON.stringify({v:1,iv:i.toString('base64'),tag:c.getAuthTag().toString('base64'),data:d.toString('base64')})};
@@ -35,19 +35,23 @@ const sent=new Set(((state&&state.sent)||[]).map(String)),first=!state;
 if(first)for(const it of feed)sent.add(String(it.id))
 const fresh=feed.filter(it=>it&&it.id!=null&&!sent.has(String(it.id))).sort((a,b)=>Number(a.id)-Number(b.id)).slice(-3);
 console.log(first?'first run: baselined '+sent.size:'new: '+(fresh.map(i=>i.id).join(',')||'none'));
-let ok=0,drop=0;
+let ok=0,drop=0,attempted=0;
 for(const it of fresh){
 const body=JSON.stringify({id:it.id});
+let itemOk=0;
 for(const[ep,s]of[...subs]){
-try{await webpush.sendNotification({endpoint:s.endpoint,keys:s.keys},body,{TTL:86400,urgency:'high'});ok++}
+attempted++;
+try{await webpush.sendNotification({endpoint:s.endpoint,keys:s.keys},body,{TTL:86400,urgency:'high'});ok++;itemOk++}
 catch(e){const c=e&&e.statusCode,t=e&&e.body?String(e.body):'';
 console.log('send fail '+(c||'')+' '+(t.slice(0,120)||e.message));
 if(c===404||c===410||(c===403&&/VAPID credentials/i.test(t))){subs.delete(ep);drop++}}
-}}
+}
+if(itemOk>0)sent.add(String(it.id));
+}
 const ns=[...subs.values()];
 if(fresh.length||JSON.stringify(ns)!==JSON.stringify(old)){
 fs.writeFileSync(SUBS,enc(ns));
-for(const it of fresh)sent.add(String(it.id))
 fs.writeFileSync(STATE,JSON.stringify({updated:new Date().toISOString(),sent:[...sent].slice(-400)},null,2));
 }
+console.log('attempted: '+attempted);
 console.log('done: '+ok+' push(es) to '+subs.size+', '+drop+' dropped');
