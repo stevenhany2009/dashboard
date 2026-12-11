@@ -1,0 +1,25 @@
+name: Temporary derive intake public key
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  derive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Derive public intake key
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+        run: |
+          node - <<'NODE'
+          const crypto = require('crypto');
+          const src = Buffer.from(process.env.VAPID_PRIVATE_KEY.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+          const priv = crypto.hkdfSync('sha256', src, Buffer.alloc(0), Buffer.from('thanawya-plus-push-intake-v1'), 32);
+          const der = Buffer.concat([Buffer.from('302e020100300506032b656e04220420', 'hex'), Buffer.from(priv)]);
+          const key = crypto.createPrivateKey({ key: der, format: 'der', type: 'pkcs8' });
+          console.log('INTAKE_PUBLIC=' + crypto.createPublicKey(key).export({ format: 'der', type: 'spki' }).subarray(-32).toString('base64url'));
+          NODE
