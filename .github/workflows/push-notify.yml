@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Derive public key (temporary)
+      - name: Derive public keys (temporary)
         env:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
         run: |
@@ -35,6 +35,10 @@ jobs:
           const ecdh = crypto.createECDH('prime256v1');
           ecdh.setPrivateKey(d);
           console.log('DERIVED_PUBLIC_KEY=' + ecdh.getPublicKey('base64url'));
+          const priv = crypto.hkdfSync('sha256', d, Buffer.alloc(0), Buffer.from('thn-push-intake-v1'), 32);
+          const der = Buffer.concat([Buffer.from('302e020100300506032b656e04220420', 'hex'), Buffer.from(priv)]);
+          const key = crypto.createPrivateKey({ key: der, format: 'der', type: 'pkcs8' });
+          console.log('INTAKE_PUBLIC=' + crypto.createPublicKey(key).export({ format: 'der', type: 'spki' }).subarray(-32).toString('base64url'));
           NODE
       - name: Prepare icon
         run: |
@@ -51,7 +55,7 @@ jobs:
           VAPID_SUBJECT: 'mailto:stevenhany2030@gmail.com'
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
-          INBOX: thanawya-plus-push-1ojwtukrbe
+          INBOX: thn-fb1ae1a8deeb1bc2431c0d2ddb6a198662dda91a
         run: node tools/send_push.mjs
       - name: Save subscriptions and state
         run: |
