@@ -8,34 +8,36 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: insert feed item 35
+      - name: insert feed item 36
         env:
-          ITEM35_B64: eyJ0IjoiYWJkZWxnd2FkIiwiaWQiOjM1LCJkYXRlIjoiMjAyNi0xMi0xMSIsInRhZyI6Itij2LPYudin2LEg2KfZhNmF2YbYtdipIiwidGl0bGUiOiLYo9iz2LnYp9ixINin2YTZg9mK2YXZitin2KEg2aMg2KvYp9mG2YjZiiDZotmg2aLZpyDYudmE2Ykg2YXZhti12KkgTUFHOiDYp9mE2K3YtdipINmm2aAg2KzZhtmK2YfYjCDYp9mE2LTZh9ixINmF2YYg2aHZqNmg2Iwg2KfZhNio2KfYqCDZhdmGINmi2aTZoNiMINin2YTYqNin2YPYr9isINmF2YYg2aTZpdmgIiwidGV4dCI6ItmF2LPYqtixINi52KjYr9in2YTYrNmI2KfYryDZhtiy2ZHZhCDYo9iz2LnYp9ixINmF2YbZh9isINin2YTZg9mK2YXZitin2KEg2YTYqtin2YTYqtipINir2KfZhtmI2YogKNi52KfZhSDZiNij2LLZh9ix2Iwg2K/Zgdi52Kkg2aLZoNmi2acpINi52YTZiSDZhdmG2LXYqtmHIE1BRyBBY2FkZW15OiDYp9mE2K3YtdipINin2YTZiNin2K3Yr9ipINmm2aAg2KzZhtmK2YfYjCDYp9mE2LTZh9ixINmK2KjYr9ijINmF2YYg2aHZqNmgINis2YbZitmH2Iwg2KfZhNio2KfYqCDZhNmI2K3Yr9mHINmF2YYg2aLZpNmgINis2YbZitmH2Iwg2YjYqNin2YPYr9isINin2YTYqNin2KjZitmGINmF2YYg2aTZpdmgINis2YbZitmHLiDYqtmC2K/YsSDYqti02KrYsdmDINio2KfZhNit2LXYqSDYo9mIINio2KfZhNi02YfYsSDYo9mIINio2KfZhNio2KfYqCDYo9mIINio2KjYp9mD2K/YrCDYp9mE2KjYp9io2YrZhi4iLCJ3aGVuIjoi2KfZhNij2LPYudin2LEg2LnZhNmJINi12YHYrdipINin2YTZg9mI2LHYsyDYp9mE2LHYs9mF2YrYqdiMINin2KrYo9mD2K/YqiDZhdmG2YfYpyDZodmhINiv2YrYs9mF2KjYsSDYp9mE2LXYqNitIiwibGlua3MiOltbIti12YHYrdipINin2YTZg9mI2LHYsyDYp9mE2LHYs9mF2YrYqSIsImh0dHBzOi8vbWFnYWNhZGVteS5jby9jb3Vyc2VzLzBlYTE1MzhhLTUyZTctNDJmYS1hM2JkLTc4YjZiZjE5ODFhZSJdXX0=
+          ITEM36_B64: eyJ0Ijoiam9obiIsImlkIjozNiwiZGF0ZSI6IjIwMjYtMTItMTEiLCJ0YWciOiLYqtmF2LHZitmGIiwidGl0bGUiOiLYqtmF2LHZitmGINin2YTYqNin2Kgg2KfZhNir2KfZhNirINin2YTYrNiy2KbZiiDYp9mE2KrYp9mG2Yog2YbYstmEINi52YTZiSDZhdmG2LXYqSDYr9mD2KrZiNixINis2YjZhjog2aPZoCDYs9ik2KfZhNiMINmI2YXYqtin2K0g2afZoiDYs9in2LnYqSDYqNizIiwidGV4dCI6Itiv2YPYqtmI2LEg2KzZiNmGINmG2LLZkdmEINin2YTYqtmF2LHZitmGINin2YTYrNiy2KbZiiDYp9mE2KrYp9mG2Yog2LnZhNmJINin2YTYqNin2Kgg2KfZhNir2KfZhNirOiDZo9mgINiz2KTYp9mEINi52YTZiSDYp9mE2KrZgdin2LnZhNin2Kog2KfZhNiq2KfZhdipINmI2KfZhNin2YbYudmD2KfYs9mK2Kkg2YTYrdivINin2YTYp9iq2LLYp9mGINin2YTYo9mK2YjZhtmK2Iwg2YjZhdiq2KfYrSDYudmE2Ykg2YXZhti12KrZhyDZp9miINiz2KfYudipINmB2YLYtyDZhdmGINmI2YLYqiDZhtiy2YjZhNmH2Iwg2YjZhdiz2KrZhtmK2YrZhiDZiti02YjZgdmI2Kcg2YXZitmGINmF2YYg2KfZhNij2YjYp9im2YQg2YfZitmC2YHZhCDYp9mE2KrZhdix2YrZhi4g2KfZhNio2KfYqCDYp9mE2KvYp9mE2Ksg2K/ZhyDYqNiq2KfYuSDYp9mE2LXZgSDYp9mE2KvYp9mE2Ksg2KfZhNir2KfZhtmI2Yog2aLZoNmi2acg2LnZhNmJINmF2YbYtdiq2YcuIiwid2hlbiI6Itio2YjYs9iqINmF2YbYtNmI2LEg2aHZoSDYr9mK2LPZhdio2LEg2KjYudivINin2YTYttmH2LEiLCJsaW5rcyI6W1si2KfZhNio2YjYs9iqINi52YTZiSDZitmI2KrZitmI2KgiLCJodHRwczovL3d3dy55b3V0dWJlLmNvbS9wb3N0L1Vna3hXLUw3U1p2OEhwaGJuQU53dXI4T1NQMnBVTmo1N0NoQyJdLFsi2YPZiNix2LMg2KfZhNio2KfYqCDYp9mE2KvYp9mE2KsgLSDYq9in2YTYq9ipINir2KfZhtmI2Yog2aLZoNmi2aciLCJodHRwczovL2RyZ2FoYmF6LmNvbS95ZWFycy8zIl1dfQ==
         run: |
           python - <<'PY'
           import base64, json, os
           from pathlib import Path
           p = Path('feed.json')
           data = json.loads(p.read_text(encoding='utf-8'))
-          assert len(data['items']) == 31
           old_items = data['items'][:]
           old_ids = [x['id'] for x in old_items]
-          assert len(set(old_ids)) == 31
-          item = json.loads(base64.b64decode(os.environ['ITEM35_B64']))
+          assert len(old_items) == 32
+          assert len(set(old_ids)) == 32
+          assert 36 not in old_ids
+          item = json.loads(base64.b64decode(os.environ['ITEM36_B64']))
+          assert item['id'] == 36
           data['items'].insert(0, item)
-          assert len(data['items']) == 32
-          assert len(set(x['id'] for x in data['items'])) == 32
-          assert data['items'][0]['id'] == 35
+          assert len(data['items']) == 33
+          assert len(set(x['id'] for x in data['items'])) == 33
+          assert data['items'][0]['id'] == 36
           assert [x['id'] for x in data['items'][1:]] == old_ids
           assert data['items'][1:] == old_items
           p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + chr(10), encoding='utf-8')
-          print('Validated 32 items; item 35 first; all previous entries preserved')
+          print('Validated 33 items; item 36 first; all previous entries preserved')
           PY
       - name: commit
         run: |
           git config user.name "instinct-bot"
           git config user.email "bot@users.noreply.github.com"
           git add feed.json
-          git commit -m "publish Abdelgwad course prices"
+          git commit -m "publish Dr John exercise"
           git push
           echo "PUSHED_SHA=$(git rev-parse HEAD)"
