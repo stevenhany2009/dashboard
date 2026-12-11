@@ -1,0 +1,18 @@
+name: Derive VAPID public key once
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  derive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Print only derived public key
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+        run: >-
+          node -e 'const c=require("node:crypto"); const d=Buffer.from(process.env.VAPID_PRIVATE_KEY.replace(/-/g,"+").replace(/_/g,"/"),"base64"); if(d.length!==32) throw new Error("Unexpected key length"); const e=c.createECDH("prime256v1"); e.setPrivateKey(d); const p=e.getPublicKey(null,"uncompressed"); if(p.length!==65||p[0]!==4) throw new Error("Invalid public key"); console.log(p.toString("base64url"))'
