@@ -9,32 +9,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: insert feed item 35
+        env:
+          ITEM35_B64: eyJ0IjoiYWJkZWxnd2FkIiwiaWQiOjM1LCJkYXRlIjoiMjAyNi0xMi0xMSIsInRhZyI6Itij2LPYudin2LEg2KfZhNmF2YbYtdipIiwidGl0bGUiOiLYo9iz2LnYp9ixINin2YTZg9mK2YXZitin2KEg2aMg2KvYp9mG2YjZiiDZotmg2aLZpyDYudmE2Ykg2YXZhti12KkgTUFHOiDYp9mE2K3YtdipINmm2aAg2KzZhtmK2YfYjCDYp9mE2LTZh9ixINmF2YYg2aHZqNmg2Iwg2KfZhNio2KfYqCDZhdmGINmi2aTZoNiMINin2YTYqNin2YPYr9isINmF2YYg2aTZpdmgIiwidGV4dCI6ItmF2LPYqtixINi52KjYr9in2YTYrNmI2KfYryDZhtiy2ZHZhCDYo9iz2LnYp9ixINmF2YbZh9isINin2YTZg9mK2YXZitin2KEg2YTYqtin2YTYqtipINir2KfZhtmI2YogKNi52KfZhSDZiNij2LLZh9ix2Iwg2K/Zgdi52Kkg2aLZoNmi2acpINi52YTZiSDZhdmG2LXYqtmHIE1BRyBBY2FkZW15OiDYp9mE2K3YtdipINin2YTZiNin2K3Yr9ipINmm2aAg2KzZhtmK2YfYjCDYp9mE2LTZh9ixINmK2KjYr9ijINmF2YYg2aHZqNmgINis2YbZitmH2Iwg2KfZhNio2KfYqCDZhNmI2K3Yr9mHINmF2YYg2aLZpNmgINis2YbZitmH2Iwg2YjYqNin2YPYr9isINin2YTYqNin2KjZitmGINmF2YYg2aTZpdmgINis2YbZitmHLiDYqtmC2K/YsSDYqti02KrYsdmDINio2KfZhNit2LXYqSDYo9mIINio2KfZhNi02YfYsSDYo9mIINio2KfZhNio2KfYqCDYo9mIINio2KjYp9mD2K/YrCDYp9mE2KjYp9io2YrZhi4iLCJ3aGVuIjoi2KfZhNij2LPYudin2LEg2LnZhNmJINi12YHYrdipINin2YTZg9mI2LHYsyDYp9mE2LHYs9mF2YrYqdiMINin2KrYo9mD2K/YqiDZhdmG2YfYpyDZodmhINiv2YrYs9mF2KjYsSDYp9mE2LXYqNitIiwibGlua3MiOltbIti12YHYrdipINin2YTZg9mI2LHYsyDYp9mE2LHYs9mF2YrYqSIsImh0dHBzOi8vbWFnYWNhZGVteS5jby9jb3Vyc2VzLzBlYTE1MzhhLTUyZTctNDJmYS1hM2JkLTc4YjZiZjE5ODFhZSJdXX0=
         run: |
           python - <<'PY'
-          import json
+          import base64, json, os
           from pathlib import Path
           p = Path('feed.json')
           data = json.loads(p.read_text(encoding='utf-8'))
-          assert len(data['items']) == 31, f"expected 31 existing items, got {len(data['items'])}"
-          old_ids = [item['id'] for item in data['items']]
+          assert len(data['items']) == 31
+          old_items = data['items'][:]
+          old_ids = [x['id'] for x in old_items]
           assert len(set(old_ids)) == 31
-          item = {
-              't': 'abdelgwad',
-              'id': 35,
-              'date': '2026-12-11',
-              'tag': 'أسعار المنصة',
-              'title': 'أسعار الكيمياء ٣ ثانوي ٢٠٢٧ على منصة MAG: الحصة ٦٠ جنيه، الشهر من ١٨٠، الباب من ٢٤٠، الباكدج من ٤٥٠',
-              'text': 'مستر عبدالجواد نزّل أسعار منهج الكيمياء لتالتة ثانوي (عام وأزهر، دفعة ٢٠٢٧) على منصته MAG Academy: الحصة الواحدة ٦٠ جنيه، الشهر يبدأ من ١٨٠ جنيه، الباب لوحده من ٢٤٠ جنيه، وباكدج البابين من ٤٥٠ جنيه. تقدر تشترك بالحصة أو بالشهر أو بالباب أو بباكدج البابين',
-              'when': 'الأسعار على صفحة الكورس الرسمية، اتأكدت منها ١١ ديسمبر الصبح',
-              'links': [['صفحة الكورس الرسمية', 'https://magacademy.co/courses/0ea1538a-52e7-42fa-a3bd-78b6bf1981ae']]
-          }
+          item = json.loads(base64.b64decode(os.environ['ITEM35_B64']))
           data['items'].insert(0, item)
           assert len(data['items']) == 32
+          assert len(set(x['id'] for x in data['items'])) == 32
           assert data['items'][0]['id'] == 35
           assert [x['id'] for x in data['items'][1:]] == old_ids
-          assert data['items'][1:] == json.loads(p.read_text(encoding='utf-8'))['items']
-          p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\\n', encoding='utf-8')
-          print(f"Validated {len(data['items'])} items; item 35 first; all 31 existing IDs and entries preserved")
+          assert data['items'][1:] == old_items
+          p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + chr(10), encoding='utf-8')
+          print('Validated 32 items; item 35 first; all previous entries preserved')
           PY
       - name: commit
         run: |
