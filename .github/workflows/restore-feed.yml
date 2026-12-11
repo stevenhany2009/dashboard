@@ -8,18 +8,39 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: fetch corrected feed
-        run: curl -fsSL "https://raw.githubusercontent.com/stevenhany2009/dashboard/e72d1067f/feed.json/feed.json" -o feed.json
-      - name: verify
+      - name: insert feed item 35
         run: |
-          test "$(jq '.items | length' feed.json)" = "31"
-          test "$(jq '[.items[].id] | unique | length' feed.json)" = "31"
-          test "$(jq -r '.items[] | select(.id == 34) | .tag' feed.json)" = "برنامج مجاني"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path('feed.json')
+          data = json.loads(p.read_text(encoding='utf-8'))
+          assert len(data['items']) == 31, f"expected 31 existing items, got {len(data['items'])}"
+          old_ids = [item['id'] for item in data['items']]
+          assert len(set(old_ids)) == 31
+          item = {
+              't': 'abdelgwad',
+              'id': 35,
+              'date': '2026-12-11',
+              'tag': 'أسعار المنصة',
+              'title': 'أسعار الكيمياء ٣ ثانوي ٢٠٢٧ على منصة MAG: الحصة ٦٠ جنيه، الشهر من ١٨٠، الباب من ٢٤٠، الباكدج من ٤٥٠',
+              'text': 'مستر عبدالجواد نزّل أسعار منهج الكيمياء لتالتة ثانوي (عام وأزهر، دفعة ٢٠٢٧) على منصته MAG Academy: الحصة الواحدة ٦٠ جنيه، الشهر يبدأ من ١٨٠ جنيه، الباب لوحده من ٢٤٠ جنيه، وباكدج البابين من ٤٥٠ جنيه. تقدر تشترك بالحصة أو بالشهر أو بالباب أو بباكدج البابين',
+              'when': 'الأسعار على صفحة الكورس الرسمية، اتأكدت منها ١١ ديسمبر الصبح',
+              'links': [['صفحة الكورس الرسمية', 'https://magacademy.co/courses/0ea1538a-52e7-42fa-a3bd-78b6bf1981ae']]
+          }
+          data['items'].insert(0, item)
+          assert len(data['items']) == 32
+          assert data['items'][0]['id'] == 35
+          assert [x['id'] for x in data['items'][1:]] == old_ids
+          assert data['items'][1:] == json.loads(p.read_text(encoding='utf-8'))['items']
+          p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\\n', encoding='utf-8')
+          print(f"Validated {len(data['items'])} items; item 35 first; all 31 existing IDs and entries preserved")
+          PY
       - name: commit
         run: |
           git config user.name "instinct-bot"
           git config user.email "bot@users.noreply.github.com"
           git add feed.json
-          git commit -m "restore feed.json with corrected item 34"
+          git commit -m "publish Abdelgwad course prices"
           git push
           echo "PUSHED_SHA=$(git rev-parse HEAD)"
