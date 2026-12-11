@@ -1,5 +1,5 @@
 (function(){if(window.THNotify)return;
-var V='BFF1nKODwPy9tQSl_A7xopFJ2Rk4u0IyanGu1Z0xp0mU1NeaJR4TgT1aPeo2WZn3J1GTNoHUDKb21ebAIsbNUfI',I='https://ntfy.sh/thanawya-plus-push-1ojwtukrbe',F='thn-push.v1',H='thn-push-hide.v1',S='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,B=null;
+var V='BN7Zd8mKRpVSoxvIQ8jeBgrGxHxS4gdBnNAHbdSZDgFxPxDX03kGPz0pvR1muZ5Bd2YVZbzQ2IB2c9NTqEGjlKY',I='https://ntfy.sh/thanawya-plus-push-1ojwtukrbe',F='thn-push.v1',H='thn-push-hide.v1',S='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,B=null;
 function kb(b){b=(b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/');var r=atob(b),o=new Uint8Array(r.length),i=0;for(;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
 function post(o){return fetch(I,{method:'POST',body:JSON.stringify(o),headers:{'Content-Type':'text/plain'}})}
 async function sw(){try{await navigator.serviceWorker.register('sw.js',{scope:'./'});return await navigator.serviceWorker.ready}catch(e){return null}}
