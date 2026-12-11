@@ -2,8 +2,11 @@
    Payload carries only an announcement id. Everything shown is read from the
    live feed.json on this origin, so a push can never inject text or links. */
 var FEED = './feed.json';
-var VAPID = 'BFF1nKODwPy9tQSl_A7xopFJ2Rk4u0IyanGu1Z0xp0mU1NeaJR4TgT1aPeo2WZn3J1GTNoHUDKb21ebAIsbNUfI';
-var INBOX = 'https://ntfy.sh/thanawya-plus-push-1ojwtukrbe';
+var VAPID = 'BN7Zd8mKRpVSoxvIQ8jeBgrGxHxS4gdBnNAHbdSZDgFxPxDX03kGPz0pvR1muZ5Bd2YVZbzQ2IB2c9NTqEGjlKY';
+var INBOX = 'https://ntfy.sh/thn-fb1ae1a8deeb1bc2431c0d2ddb6a198662dda91a';
+var INTAKE_PUB='0rQJnuAJI2D20doqraErpj6HkIPRpw1KeLd8YeT4yEY';
+async function sealIntake(o){var c=crypto.subtle,ep=await c.generateKey({name:'X25519'},true,['deriveBits']),epk=new Uint8Array(await c.exportKey('raw',ep.publicKey)),txt=INTAKE_PUB.replace(/-/g,'+').replace(/_/g,'/'),pkbytes=Uint8Array.from(atob(txt+'='.repeat((4-txt.length%4)%4)),function(x){return x.charCodeAt(0)}),pk=await c.importKey('raw',pkbytes,{name:'X25519'},false,[]),shared=await c.deriveBits({name:'X25519',public:pk},ep.privateKey,256),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await c.deriveKey({name:'HKDF',hash:'SHA-256',salt:salt,info:new TextEncoder().encode('thn-push-intake-v1')},await c.importKey('raw',shared,'HKDF',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt']),data=await c.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(JSON.stringify({...o,ts:Date.now()}))),b=function(a){var s='';for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};return JSON.stringify({v:1,epk:b(epk),salt:b(salt),iv:b(iv),data:b(new Uint8Array(data))})}
+async function postIntake(o){return fetch(INBOX,{method:'POST',body:await sealIntake(o),headers:{'Content-Type':'text/plain'}})}
 var TEACHERS = {
   salah: 'مستر محمد صلاح', mai: 'ميس مي مجدي', essam: 'مستر أحمد عصام',
   abdelgwad: 'مستر عبدالجواد', abdelmaaboud: 'مستر عبدالمعبود',
@@ -85,7 +88,7 @@ self.addEventListener('pushsubscriptionchange', function (event) {
           return out;
         })(VAPID)
       });
-      await fetch(INBOX, { method: 'POST', body: JSON.stringify({ k: 'sub', endpoint: sub.endpoint, keys: sub.toJSON().keys }) });
+      await postIntake({ k: 'sub', endpoint: sub.endpoint, keys: sub.toJSON().keys });
     } catch (e) {}
   })());
 });
