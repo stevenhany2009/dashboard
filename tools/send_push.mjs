@@ -11,7 +11,7 @@ const K=crypto.createHash('sha256').update(E.VAPID_PRIVATE_KEY).digest(),ALG='ae
 const intakePriv=crypto.hkdfSync('sha256',Buffer.from(E.VAPID_PRIVATE_KEY.replace(/-/g,'+').replace(/_/g,'/'),'base64'),Buffer.alloc(0),Buffer.from('thn-push-intake-v1'),32);
 const prefix=Buffer.from('302e020100300506032b656e04220420','hex');
 const intakeKey=crypto.createPrivateKey({key:Buffer.concat([prefix,Buffer.from(intakePriv)]),format:'der',type:'pkcs8'});
-if(E.PRINT_INTAKE_PUBLIC==='1')console.log('INTAKE_PUBLIC='+crypto.createPublicKey(intakeKey).export({format:'der',type:'spki'}).subarray(-32).toString('base64url'));
+
 function pubRaw(k){return crypto.createPublicKey(k).export({format:'der',type:'spki'}).subarray(-32)}
 function b64u(s){return Buffer.from(s,'base64url')}
 function openEnvelope(t){const e=JSON.parse(t);if(Object.keys(e).length!==5||e.v!==1||typeof e.epk!=='string'||typeof e.salt!=='string'||typeof e.iv!=='string'||typeof e.data!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(e.epk)||!/^[A-Za-z0-9_-]{22}$/.test(e.salt)||!/^[A-Za-z0-9_-]{16}$/.test(e.iv)||!/^[A-Za-z0-9_-]+$/.test(e.data)||e.data.length>11000)throw Error('bad envelope');const epk=crypto.createPublicKey({key:Buffer.concat([Buffer.from('302a300506032b656e032100','hex'),b64u(e.epk)]),format:'der',type:'spki'}),shared=crypto.diffieHellman({privateKey:intakeKey,publicKey:epk}),key=crypto.hkdfSync('sha256',shared,b64u(e.salt),Buffer.from('thn-push-intake-v1'),32),d=crypto.createDecipheriv('aes-256-gcm',key,b64u(e.iv));return JSON.parse(Buffer.concat([d.update(b64u(e.data)),d.final()]).toString('utf8'))}
