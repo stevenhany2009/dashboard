@@ -1,12 +1,12 @@
 (function(){if(window.THNotify)return;
-var V='BN7Zd8mKRpVSoxvIQ8jeBgrGxHxS4gdBnNAHbdSZDgFxPxDX03kGPz0pvR1muZ5Bd2YVZbzQ2IB2c9NTqEGjlKY',I='https://ntfy.sh/thanawya-plus-push-1ojwtukrbe',F='thn-push.v1',H='thn-push-hide.v1',S='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,B=null;
+var V='BN7Zd8mKRpVSoxvIQ8jeBgrGxHxS4gdBnNAHbdSZDgFxPxDX03kGPz0pvR1muZ5Bd2YVZbzQ2IB2c9NTqEGjlKY',I='https://ntfy.sh/thanawya-plus-push-1ojwtukrbe',F='thn-push.v2',H='thn-push-hide.v2',S='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,B=null;
 function kb(b){b=(b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/');var r=atob(b),o=new Uint8Array(r.length),i=0;for(;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
 function post(o){return fetch(I,{method:'POST',body:JSON.stringify(o),headers:{'Content-Type':'text/plain'}})}
 async function sw(){try{await navigator.serviceWorker.register('sw.js',{scope:'./'});return await navigator.serviceWorker.ready}catch(e){return null}}
 function rd(){try{return localStorage.getItem(F)==='1'}catch(e){return 0}}
 function wr(v){try{if(v)localStorage.setItem(F,'1');else localStorage.removeItem(F)}catch(e){}}
 function rep(s){var j=s.toJSON();return post({k:'sub',endpoint:j.endpoint,keys:j.keys})}
-async function enable(){if(!S)return{ok:0,reason:'unsupported'};var p=Notification.permission;if(p!=='granted')p=await Notification.requestPermission();if(p!=='granted')return{ok:0,reason:'denied'};var r=await sw();if(!r)return{ok:0,reason:'sw'};var s=await r.pushManager.getSubscription();if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:kb(V)});await rep(s).catch(function(){});wr(1);hide();return{ok:1,endpoint:s.endpoint}}
+async function enable(){if(!S)return{ok:0,reason:'unsupported'};var p=Notification.permission;if(p!=='granted')p=await Notification.requestPermission();if(p!=='granted')return{ok:0,reason:'denied'};var r=await sw();if(!r)return{ok:0,reason:'sw'};var s=await r.pushManager.getSubscription();if(s){try{await s.unsubscribe()}catch(e){}}s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:kb(V)});await rep(s).catch(function(){});wr(1);hide();return{ok:1,endpoint:s.endpoint}}
 async function resync(){if(!rd()||Notification.permission!=='granted')return;try{var r=await sw();if(!r)return;var s=await r.pushManager.getSubscription();if(s)await rep(s).catch(function(){})}catch(e){}}
 function hide(){if(B&&B.parentNode)B.parentNode.removeChild(B);B=null}
 function show(){if(!S||B)return;try{if(localStorage.getItem(H)==='1')return}catch(e){}if(rd()&&Notification.permission==='granted')return;
