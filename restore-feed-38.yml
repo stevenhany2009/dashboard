@@ -1,0 +1,43 @@
+name: restore-feed-38
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: insert feed item 38
+        env:
+          ITEM38_B64: eyJ0IjoiZ29oYXJ5IiwiaWQiOjM4LCJkYXRlIjoiMjAyNi0xMi0xMiIsInRhZyI6ItmI2LHYtNipIiwidGl0bGUiOiLZiNix2LTYqSDYp9mE2YXYudin2K/ZhiDYo9mI2YbZhNin2YrZhiDYp9mE2KXYq9mG2YrZhiDZodmkINiv2YrYs9mF2KjYsSDZhdi5INiv2YPYqtmI2LEg2KfZhNis2YjZh9ix2Yo6INmm2aAg2KzZhtmK2YciLCJ0ZXh0Ijoi2K/Zg9iq2YjYsSDYp9mE2KzZiNmH2LHZiiDZhtiy2ZHZhCDZiNix2LTYqSDYp9mE2YXYudin2K/Zhjog2LTYsditINin2YTZgdi12YQg2YPZhNmH2Iwg2YjYrdmEINmD2KrYp9ioINin2YTYqtmB2YjZgiDZiNin2K7Yqtio2KfYsdin2Kog2YPYqtin2Kgg2KfZhNij2LLZh9ix2Yog2YjYo9iz2KbZhNipINin2YTYs9mG2YrZhiDYp9mE2LPYp9io2YLYqSDZiNin2YTZhtmF2KfYsNisINin2YTYp9iz2KrYsdi02KfYr9mK2KnYjCDZiNiq2K7YqtmFINio2KfZhdiq2K3Yp9mGINi02KfZhdmELiDYp9mE2YjYsdi02Kkg2KPZiNmG2YTYp9mK2YYg2KjYsyDZiNmF2K3YqtmI2KfZh9inINio2YrZhtiy2YQg2YPYp9mF2YQg2KfZhNil2KvZhtmK2YYg2aHZpCDYr9mK2LPZhdio2LHYjCDZiNiz2LnYsdmH2Kcg2abZoCDYrNmG2YrZhy4g2YTZiCDZhdi02KrYsdmDINmB2Yog2YPZiNix2LMg2KfZhNis2YrZiNmE2YjYrNmK2Kcg2KfZhNiz2YbZiNmKINij2Ygg2YPZiNix2LMg2KfZhNmF2LnYp9iv2YYg2YHYp9mE2YXYrdiq2YjZiSDYqNmK2YbYstmEINi52YbYr9mDINmB2Yog2KfZhNmD2YjYsdizINmF2YYg2LrZitixINin2LTYqtix2KfZgyDZhdmG2YHYtdmELiIsIndoZW4iOiLYqNmI2LPYqiDZhdmG2LTZiNixINmh2aIg2K/Zitiz2YXYqNixINmlOtmg2aMg2YUg2KrZgtix2YrYqNmL2KciLCJsaW5rcyI6W1si2KfZhNio2YjYs9iqINi52YTZiSDZitmI2KrZitmI2KgiLCJodHRwczovL3d3dy55b3V0dWJlLmNvbS9wb3N0L1Vna3hnSFBUOVZ5X2ZhVWVkUm1fREN4OER4RE03dDZOUnQ0MSJdLFsi2YPZiNix2LMg2KfZhNis2YrZiNmE2YjYrNmK2Kcg2KfZhNiz2YbZiNmKIC0g2KrYp9mE2KrYqSDYq9in2YbZiNmKINmi2aDZotmnIiwiaHR0cHM6Ly9tYWlsLmFobWVkLWVsZ29oYXJ5LmNvbS9jb3Vyc2UvMTAiXV19
+        run: |
+          python - <<'PY'
+          import base64, json, os
+          from pathlib import Path
+          p = Path('feed.json')
+          data = json.loads(p.read_text(encoding='utf-8'))
+          old_items = data['items'][:]
+          old_ids = [x['id'] for x in old_items]
+          assert len(old_items) == 34
+          assert len(set(old_ids)) == 34
+          assert 38 not in old_ids
+          item = json.loads(base64.b64decode(os.environ['ITEM38_B64']))
+          assert item['id'] == 38
+          data['items'].insert(0, item)
+          assert len(data['items']) == 35
+          assert len(set(x['id'] for x in data['items'])) == 35
+          assert data['items'][0]['id'] == 38
+          assert [x['id'] for x in data['items'][1:]] == old_ids
+          assert data['items'][1:] == old_items
+          p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + chr(10), encoding='utf-8')
+          print('Validated 35 items; item 38 first; all previous entries preserved')
+          PY
+      - name: commit
+        run: |
+          git config user.name "instinct-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add feed.json
+          git commit -m "publish Gohary minerals workshop"
+          git push
+          echo "PUSHED_SHA=$(git rev-parse HEAD)"
