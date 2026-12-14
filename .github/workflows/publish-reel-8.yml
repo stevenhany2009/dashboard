@@ -1,0 +1,43 @@
+name: publish-reel-8-npuly
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: guarded insert of reel 8-NpUlyl5gU
+        env:
+          EXPECTED_SHA256: a35780027abebcbef218b2c25578a88714911d94827a8334a3d5a0d781ab22ac
+          ITEM_B64: eyJpZCI6IjgtTnBVbHlsNWdVIiwidCI6Im1haSIsInRpdGxlIjoi2KjYqtiq2LnZhNmF2YjYpyDZhNmK2YfYn/CfpJTinaTvuI8j2YXZil/Zhdis2K/ZiiAj2KvYp9mG2YjZitipX9i52KfZhdipICPYqNmD2KfZhNmI2LHZitinICPZhdmKX9mF2KfYrNiv2YogI2Z5cCAjTW9yZUVuZ2xpc2ggI9in2YPYs9io2YTZiNixIiwiZCI6IjIwMjYtMTItMTQifQ==
+        run: |
+          python3 - <<'PYCODE'
+          import base64, hashlib, json, os
+          from pathlib import Path
+          p=Path('reels-study.json')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()==os.environ['EXPECTED_SHA256'], 'reels-study.json changed since verification'
+          data=json.loads(raw)
+          old=data['study'][:]
+          old_ids=[x['id'] for x in old]
+          assert len(old)==19 and len(set(old_ids))==19 and '8-NpUlyl5gU' not in old_ids
+          item=json.loads(base64.b64decode(os.environ['ITEM_B64']))
+          assert item['id']=='8-NpUlyl5gU' and item['t']=='mai'
+          data['study'].insert(0,item)
+          assert len(data['study'])==20 and data['study'][0]==item
+          assert [x['id'] for x in data['study'][1:]]==old_ids and data['study'][1:]==old
+          p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+chr(10),encoding='utf-8')
+          print('Validated 20 reels; new item first; all existing entries preserved')
+          PYCODE
+          git diff --check
+          test "$(git diff --name-only)" = "reels-study.json"
+      - name: commit reels only
+        run: |
+          git config user.name "instinct-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add reels-study.json
+          git commit -m "Publish Mai reel 8-NpUlyl5gU"
+          git push
+          echo "PUSHED_SHA=$(git rev-parse HEAD)"
