@@ -1,0 +1,43 @@
+name: publish-reel-fh75
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: guarded insert of reel fh75KvZieWg
+        env:
+          EXPECTED_SHA256: 1e54dbde4d17d11c2bca707de8c88a11f7265865b17bd8e58d0a1c0681bfa9ca
+          ITEM_B64: eyJpZCI6ImZoNzVLdlppZVdnIiwidCI6ImFiZGVsZ3dhZCIsInRpdGxlIjoi2KrYrdiw2YrYsSDZhNmD2YQg2LfYp9mE2Kgg2YHZiiDYp9mE2KvYp9mG2YjZitipINin2YTYudin2YXYqSDZiNin2YTYqNmD2KfZhNmI2LHZitinIC4uINin2YTZg9mE2KfZhSDYp9mE2YXYsdipINiv2Yog2KzYryAhIHwg2YXYs9iq2LEg2LnYqNivINin2YTYrNmI2KfYryDwn5KvIiwiZCI6IjIwMjYtMTItMTQifQ==
+        run: |
+          python3 - <<'PYCODE'
+          import base64, hashlib, json, os
+          from pathlib import Path
+          p=Path('reels-study.json')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()==os.environ['EXPECTED_SHA256'], 'reels-study.json changed since verification'
+          data=json.loads(raw)
+          old=data['study'][:]
+          old_ids=[x['id'] for x in old]
+          assert len(old)==20 and len(set(old_ids))==20 and 'fh75KvZieWg' not in old_ids
+          item=json.loads(base64.b64decode(os.environ['ITEM_B64']))
+          assert item['id']=='fh75KvZieWg' and item['t']=='abdelgwad'
+          data['study'].insert(0,item)
+          assert len(data['study'])==21 and data['study'][0]==item
+          assert [x['id'] for x in data['study'][1:]]==old_ids and data['study'][1:]==old
+          p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+chr(10),encoding='utf-8')
+          print('Validated 21 reels; new item first; all existing entries preserved')
+          PYCODE
+          git diff --check
+          test "$(git diff --name-only)" = "reels-study.json"
+      - name: commit reels only
+        run: |
+          git config user.name "instinct-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add reels-study.json
+          git commit -m "Publish Abdelgwad reel fh75KvZieWg"
+          git push
+          echo "PUSHED_SHA=$(git rev-parse HEAD)"
