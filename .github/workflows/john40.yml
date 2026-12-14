@@ -1,0 +1,43 @@
+name: john40
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Insert item 40 and widen host allowlist
+        run: |
+          python3 - <<'PY'
+          import json, io, sys
+          feed = json.load(open('feed.json', encoding='utf-8'))
+          item = json.load(open('item40.json', encoding='utf-8'))
+          ids = [i.get('id') for i in feed['items']]
+          if item['id'] in ids:
+              print('item already present')
+          else:
+              feed['items'].insert(0, item)
+              with io.open('feed.json', 'w', encoding='utf-8') as f:
+                  json.dump(feed, f, ensure_ascii=False, indent=1)
+              print('inserted item', item['id'], 'total', len(feed['items']))
+          src = io.open('app-1.js', encoding='utf-8').read()
+          old = r'(youtube\.com|youtu\.be|facebook\.com|t\.me)'
+          new = r'(youtube\.com|youtu\.be|facebook\.com|t\.me|drgahbaz\.com)'
+          n = src.count(old)
+          if 'drgahbaz' in src:
+              print('allowlist already widened')
+          elif n == 1:
+              io.open('app-1.js', 'w', encoding='utf-8').write(src.replace(old, new))
+              print('allowlist widened')
+          else:
+              print('UNEXPECTED allowlist occurrences:', n)
+              sys.exit(1)
+          PY
+      - name: Commit
+        run: |
+          git config user.name feed-bot
+          git config user.email feed-bot@users.noreply.github.com
+          git add feed.json app-1.js
+          git commit -m "feed item 40 + drgahbaz host" || echo "nothing to commit"
+          git push
