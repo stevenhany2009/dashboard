@@ -1,0 +1,51 @@
+name: publish-feed-40
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: guarded publish feed item 40 and host
+        env:
+          EXPECTED_FEED_SHA256: 8075fb52208638cfc33e908244727f61278d9ed0952b64705f63392f438a91ed
+          EXPECTED_APP_SHA256: 55ab9da76d482bc047e801f78a1044c1ac1877ffd349a492bf083270c2eaadca
+          ITEM_B64: eyJ0Ijoiam9obiIsImlkIjo0MCwiZGF0ZSI6IjIwMjYtMTItMTQiLCJ0YWciOiLZg9mI2LHYsyIsInRpdGxlIjoi2KfYtNiq2LHYp9mDINin2YTYqtix2YUg2KfZhNiq2KfZhtmKINmE2KrYp9mE2KrYqSDYq9in2YbZiNmKINmF2Lkg2K/Zg9iq2YjYsSDYrNmI2YY6INml2aXZoCDYrNmG2YrZhyDYqNiv2YQg2afZotmgINmI2KfZhNio2K/Yp9mK2Kkg2aHZqSDYr9mK2LPZhdio2LEiLCJ0ZXh0Ijoi2K/Zg9iq2YjYsSDYrNmI2YYg2YbYstmR2YQg2YHZitiv2YrZiCDYqNiu2LfYqSDYp9mE2YHYqtix2Kkg2KfZhNis2KfZitipINmE2KrYp9mE2KrYqSDYq9in2YbZiNmKINi52KfZhSDZiNij2LLZh9ix2Yo6INin2YTYqNin2Kgg2KfZhNix2KfYqNi5IMKr2KfZhNmD2YrZhdmK2KfYoSDYp9mE2YPZh9ix2KjZitipwrsg2YrYqNiv2KMg2KfZhNiz2KjYqiDZodmpINiv2YrYs9mF2KjYsSDYqNmF2K3Yp9i22LHYqSDZhdmC2K/Zhdip2Iwg2YjZhdi52KfZhyDZiNix2LQg2YXYsdin2KzYudipINi52YTZiSDYo9mI2YQg2aMg2KPYqNmI2KfYqNiMINmI2YjYsdi02Kkg2YXYsdin2KzYudipINmG2LUg2KfZhNmF2YbZh9is2Iwg2YjYp9mE2YjYsdi02KrZitmGINmF2KzYp9mG2YvYpyDZhNmF2LTYqtix2YPZiiDYp9mE2KrYsdmFINin2YTYqtin2YbZii4g2LnZhNmJINmF2YbYtdiq2Ycg2YPZiNix2LPZitmGOiDZg9mI2LHYsyDYp9mE2KrYsdmFINin2YTYqtin2YbZiiDZpCDYtNmH2YjYsSAo2KfZhNio2KfYqCDYp9mE2LHYp9io2Lkg2YjYp9mE2K7Yp9mF2LMpINio2YAg2aXZpdmgINis2YbZitmHINio2K/ZhCDZp9mi2aAg2KjYrti12YUg2aLZpNmq2Iwg2YjZg9mI2LHYsyDYp9mE2LTZh9ixINin2YTYrtin2YXYsyAo2KfZhNio2KfYqCDYp9mE2LHYp9io2Lkg2YTZiNit2K/ZhyDZgdmKINmmINmF2LHYp9it2YQpINio2YAg2aHZqNmgINis2YbZitmHLiDYp9mE2YHZitiv2YrZiCDYqNmK2YLZiNmEINin2YTYrti12YUg2YTYrdivINmi2aXZqiDZhNmF2K/YqSDZpNmoINiz2KfYudipINio2LMuINmB2YrZhyDZg9mF2KfZhiDYqNin2YPYr9isINmD2KrYqCDYp9mE2KjYp9ioINin2YTYqtin2YTYqiDZiNin2YTYsdin2KjYudiMINmF2KrYp9itINmF2YYg2YHYsdmI2Lkg2KfZhNmF2YbZitinINmI2KPZiNmG2YTYp9mK2YbYjCDZhdmGINi62YrYsSDYs9i52LEg2YXZg9iq2YjYqC4iLCJ3aGVuIjoi2YHZitiv2YrZiCDZhdmG2LTZiNixINmh2aQg2K/Zitiz2YXYqNixINmnOtmi2akg2YUg2KrZgtix2YrYqNmL2KciLCJsaW5rcyI6W1si2KfZhNmB2YrYr9mK2Ygg2LnZhNmJINmK2YjYqtmK2YjYqCIsImh0dHBzOi8vd3d3LnlvdXR1YmUuY29tL3dhdGNoP3Y9Qk5lejBHLWNzVGsiXSxbItmD2YjYsdizINin2YTYqtix2YUg2KfZhNiq2KfZhtmKIC0g2aXZpdmgINis2YbZitmHIiwiaHR0cHM6Ly9kcmdhaGJhei5jb20vY291cnNlLzUyIl0sWyLZg9mI2LHYsyDYp9mE2LTZh9ixINin2YTYrtin2YXYsyAtINmh2ajZoCDYrNmG2YrZhyIsImh0dHBzOi8vZHJnYWhiYXouY29tL2NvdXJzZS81MyJdXX0=
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, json, os, re
+          from pathlib import Path
+          feed=Path('feed.json'); app=Path('app-1.js')
+          fb=feed.read_bytes(); ab=app.read_bytes()
+          assert hashlib.sha256(fb).hexdigest()==os.environ['EXPECTED_FEED_SHA256'], 'feed.json changed'
+          assert hashlib.sha256(ab).hexdigest()==os.environ['EXPECTED_APP_SHA256'], 'app-1.js changed'
+          data=json.loads(fb); old=data['items'][:]; old_ids=[x['id'] for x in old]
+          assert len(old)==36 and len(set(old_ids))==36 and 40 not in old_ids
+          item=json.loads(base64.b64decode(os.environ['ITEM_B64']))
+          assert item['id']==40 and item['t']=='john' and len(item['links'])==3
+          data['items'].insert(0,item)
+          assert len(data['items'])==37 and data['items'][0]==item
+          assert data['items'][1:]==old and [x['id'] for x in data['items'][1:]]==old_ids
+          feed.write_text(json.dumps(data,ensure_ascii=False,indent=2)+chr(10),encoding='utf-8')
+          text=ab.decode('utf-8')
+          before="youtube\\.com|youtu\\.be|facebook\\.com|t\\.me|mail\\.ahmed-elgohary\\.com"
+          after="youtube\\.com|youtu\\.be|facebook\\.com|t\\.me|mail\\.ahmed-elgohary\\.com|drgahbaz\\.com"
+          assert text.count(before)==1, 'expected allowlist sequence not unique'
+          text=text.replace(before,after,1)
+          assert text.count(after)==1 and text.count('drgahbaz\\.com')==1
+          app.write_text(text,encoding='utf-8')
+          print('Validated feed count 37, all 36 old items unchanged, allowlist adds only drgahbaz.com')
+          PY
+          git diff --check
+          test "$(git diff --name-only | sort)" = "app-1.js
+feed.json"
+      - name: commit only expected files
+        run: |
+          git config user.name "instinct-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add app-1.js feed.json
+          git commit -m "Publish Dr John term two course announcement"
+          git push
+          echo "PUSHED_SHA=$(git rev-parse HEAD)"
