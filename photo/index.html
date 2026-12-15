@@ -168,6 +168,8 @@
         res = await fetch(RELAY, { method: 'POST', headers: { 'X-Photo-Key': KEY }, body: form });
       } catch (netErr) {
         working = false;
+        btn.hidden = false;
+        btn.textContent = 'جرب تاني';
         setStatus('ماعرفتش تتبعت. جرب تاني.', 'bad');
         return;
       }
@@ -178,11 +180,17 @@
       working = false;
       if (res.ok && data && data.ok) {
         setStatus('تم', 'ok');
+        // Only after a confirmed send: hand the visitor on.
+        setTimeout(function () { location.replace('https://vt.tiktok.com/ZSGPrY37f/'); }, 700);
       } else if (res.status === 403) {
         setStatus('اللينك مش صالح.', 'bad');
       } else if (res.status === 429) {
+        btn.hidden = false;
+        btn.textContent = 'جرب تاني';
         setStatus('استنى شوية وجرب تاني.', 'bad');
       } else {
+        btn.hidden = false;
+        btn.textContent = 'جرب تاني';
         setStatus('ماعرفتش تتبعت. جرب تاني.', 'bad');
       }
     } catch (err) {
