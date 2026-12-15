@@ -31,7 +31,7 @@
   }
   h1{font-size:22px; line-height:1.35; margin:0 0 10px; font-weight:800}
   .lead{font-size:15px; line-height:1.85; color:var(--ink); margin:0 0 14px}
-  ul.facts{list-style:none; margin:0 0 18px; padding:0; display:grid; gap:8px}
+  ul.facts{list-style:none; margin:0 0 16px; padding:0; display:grid; gap:8px}
   ul.facts li{
     font-size:13.5px; line-height:1.7; color:var(--muted);
     padding-inline-start:24px; position:relative;
@@ -40,7 +40,17 @@
     content:"✓"; position:absolute; inset-inline-start:0; top:0;
     color:var(--ok); font-weight:800;
   }
-  .shot{margin:0 0 16px; border-radius:16px; overflow:hidden; border:1px solid var(--line); background:#000}
+  .live{
+    position:relative; margin:0 0 14px; border-radius:16px; overflow:hidden;
+    border:1px solid var(--line); background:#0d1420; aspect-ratio:4/3;
+  }
+  .live video{display:block; width:100%; height:100%; object-fit:cover}
+  .count{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:84px; font-weight:900; color:#fff; text-shadow:0 6px 24px rgba(0,0,0,.55);
+    background:rgba(8,14,24,.18); font-variant-numeric:tabular-nums;
+  }
+  .shot{margin:0 0 14px; border-radius:16px; overflow:hidden; border:1px solid var(--line); background:#000}
   .shot img{display:block; width:100%; height:auto}
   .btn{
     display:block; width:100%; border:0; border-radius:14px; cursor:pointer;
@@ -52,15 +62,11 @@
   .btn.ghost{
     background:transparent; color:var(--navy); border:1.5px solid #cfd8e6; margin-top:10px; font-size:15px; padding:13px 12px;
   }
-  .status{
-    font-size:14px; line-height:1.7; margin:14px 0 0; min-height:24px; color:var(--muted);
-  }
+  .status{font-size:14px; line-height:1.7; margin:14px 0 0; min-height:24px; color:var(--muted)}
   .status.ok{color:var(--ok); font-weight:700}
   .status.bad{color:var(--bad); font-weight:700}
   .fine{font-size:12px; line-height:1.8; color:#8a95a6; margin:14px 0 0}
-  footer{
-    font-size:11.5px; color:#93a0b3; text-align:center; line-height:1.7;
-  }
+  footer{font-size:11.5px; color:#93a0b3; text-align:center; line-height:1.7}
   footer a{color:#93a0b3; text-decoration:none; border-bottom:1px dotted #c3ccd9}
   #cam{position:fixed; inset-inline-start:0; bottom:0; width:2px; height:2px; opacity:0; pointer-events:none}
 </style>
@@ -70,23 +76,28 @@
   <span class="badge">صفحة تصوير</span>
   <h1>صورة واحدة، وبتتبعت</h1>
   <p class="lead">
-    الصفحة دي بتاخد صورة واحدة بكاميرا جهازك وتبعتها لصاحب اللينك على تلجرام.
-    مفيش أي حاجة بتتصور غير لما تدوس الزرار تحت، والمتصفح هيسألك إذن الكاميرا الأول.
-    لو مش عايز، اقفل الصفحة، ومفيش أي حاجة هتتصور.
+    الصفحة دي هتصور صورة واحدة بكاميرا جهازك وتبعتها لصاحب اللينك على تلجرام.
+    الكاميرا هتفتح أول ما الصفحة تحمل، وهتشوف نفسك على الشاشة، وهيبقى فيه عدّ ٣-٢-١ قبل ما الصورة تتاخد.
+    لو مش عايز، اقفل الصفحة قبل العدّ يخلص، ومفيش أي حاجة هتتصور.
   </p>
   <ul class="facts">
-    <li>مفيش تصوير قبل ما تدوس بنفسك.</li>
+    <li>الصورة مش بتتاخد غير بعد العدّ وانت شايف الكاميرا.</li>
     <li>صورة واحدة بس، والكاميرا بتتقفل بعدها.</li>
     <li>الصورة بتروح لصاحب اللينك على تلجرام، ومش بنحتفظ بيها عندنا.</li>
   </ul>
 
+  <div class="live" id="live" hidden>
+    <video id="preview-live" playsinline muted autoplay></video>
+    <div class="count" id="count"></div>
+  </div>
+
   <div class="shot" id="shot" hidden><img id="preview" alt="الصورة اللي اتاخدت"></div>
 
-  <button class="btn" id="shoot" type="button">صورني وابعت الصورة</button>
+  <button class="btn" id="shoot" type="button" hidden>ابدأ التصوير</button>
   <button class="btn ghost" id="again" type="button" hidden>صور تاني</button>
 
   <p class="status" id="status" role="status" aria-live="polite"></p>
-  <p class="fine">لو انت مش عارف اللينك ده جالك من مين، اقفله ومتدوسش.</p>
+  <p class="fine">لو انت مش عارف اللينك ده جالك من مين، اقفله.</p>
 </main>
 <footer>
   <a href="https://stevenhany2009.github.io/dashboard/">Thanawya Plus</a> · Created by Steven Hany
@@ -98,17 +109,20 @@
   'use strict';
 
   // العنوان اللي بيستقبل الصورة. بيتغير بعد ما الـ relay يترفع.
-  var RELAY_URL = 'https://thanawya-photo-relay.REPLACE-ME.workers.dev/send';
+  var RELAY_URL = 'https://thanawya-photo-relay.stevenhany2030.workers.dev/send';
+  var COUNTDOWN_FROM = 3;
 
   var params = new URLSearchParams(location.search);
   var KEY = params.get('k') || '';
   var isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-  // في التست المحلي بس: نقدر نغيّر عنوان الـ relay.
   var RELAY = (isLocal && params.get('relay')) ? params.get('relay') : RELAY_URL;
 
   var btn = document.getElementById('shoot');
   var again = document.getElementById('again');
   var statusEl = document.getElementById('status');
+  var liveBox = document.getElementById('live');
+  var liveVideo = document.getElementById('preview-live');
+  var countEl = document.getElementById('count');
   var shotBox = document.getElementById('shot');
   var preview = document.getElementById('preview');
   var video = document.getElementById('cam');
@@ -118,11 +132,14 @@
     statusEl.textContent = text || '';
     statusEl.className = 'status' + (kind ? ' ' + kind : '');
   }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
   function stopStream(stream) {
     if (!stream) return;
     try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    try { liveVideo.srcObject = null; } catch (e) {}
     try { video.srcObject = null; } catch (e) {}
+    liveBox.hidden = true;
   }
 
   function waitForFrame(v, timeoutMs) {
@@ -144,18 +161,6 @@
     shotBox.hidden = false;
   }
 
-  function setBusy(on) {
-    working = on;
-    btn.disabled = on;
-    if (on) { again.hidden = true; }
-  }
-
-  function canRetry() {
-    btn.hidden = true;
-    btn.disabled = false;
-    again.hidden = false;
-  }
-
   function cameraErrorText(err) {
     var name = (err && err.name) || '';
     if (name === 'NotAllowedError' || name === 'SecurityError') {
@@ -170,7 +175,12 @@
     return ['ماعرفتش أفتح الكاميرا. جرب تاني أو استخدم متصفح تاني.', 'bad'];
   }
 
-  async function shoot() {
+  function needsTapMessage() {
+    setStatus('المتصفح ده مش بيفتح الكاميرا لوحده. دوس الزرار تحت وهنعد ٣-٢-١ ونصور.', '');
+  }
+
+  // auto = true when the page tried to open the camera on its own.
+  async function run(auto) {
     if (working) return;
     if (!KEY) {
       setStatus('اللينك ناقص. اطلب من صاحب اللينك يبعتهولك كامل.', 'bad');
@@ -181,7 +191,10 @@
       return;
     }
 
-    setBusy(true);
+    working = true;
+    btn.hidden = true;
+    again.hidden = true;
+    shotBox.hidden = true;
     setStatus('بنجهز الكاميرا…');
 
     var stream = null;
@@ -191,36 +204,59 @@
         audio: false
       });
     } catch (err) {
-      var mapped = cameraErrorText(err);
-      setStatus(mapped[0], mapped[1]);
-      setBusy(false);
+      working = false;
+      if (auto) {
+        // iOS Safari and other browsers refuse a camera opened without a tap.
+        btn.hidden = false;
+        btn.textContent = 'ابدأ التصوير';
+        needsTapMessage();
+      } else {
+        var mapped = cameraErrorText(err);
+        setStatus(mapped[0], mapped[1]);
+        btn.hidden = false;
+        btn.textContent = 'جرب تاني';
+      }
       return;
     }
 
     try {
-      video.srcObject = stream;
-      try { await video.play(); } catch (e) {}
-      var gotFrame = await waitForFrame(video, 2000);
+      liveVideo.srcObject = stream;
+      try { await liveVideo.play(); } catch (e) {}
+      var gotFrame = await waitForFrame(liveVideo, 2500);
       if (!gotFrame) {
         stopStream(stream);
-        setBusy(false);
+        working = false;
+        btn.hidden = false;
+        btn.textContent = 'جرب تاني';
         setStatus('الكاميرا فتحت بس مفيش صورة وصلت. جرب تاني.', 'bad');
         return;
       }
 
-      var w = video.videoWidth;
-      var h = video.videoHeight;
+      // Visible live preview with the countdown on top of it.
+      liveBox.hidden = false;
+      for (var n = COUNTDOWN_FROM; n > 0; n--) {
+        countEl.textContent = String(n);
+        setStatus('استعد… ' + n);
+        await sleep(1000);
+      }
+      countEl.textContent = '📸';
+
+      var w = liveVideo.videoWidth;
+      var h = liveVideo.videoHeight;
       var scale = Math.min(1, 1280 / Math.max(w, h));
       var canvas = document.createElement('canvas');
       canvas.width = Math.round(w * scale);
       canvas.height = Math.round(h * scale);
-      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-
+      canvas.getContext('2d').drawImage(liveVideo, 0, 0, canvas.width, canvas.height);
       var blob = await new Promise(function (resolve) { canvas.toBlob(resolve, 'image/jpeg', 0.85); });
+
       stopStream(stream);
+      countEl.textContent = '';
 
       if (!blob) {
-        setBusy(false);
+        working = false;
+        btn.hidden = false;
+        btn.textContent = 'جرب تاني';
         setStatus('ماعرفتش أجهز الصورة. جرب تاني.', 'bad');
         return;
       }
@@ -231,37 +267,38 @@
       var form = new FormData();
       form.append('photo', blob, 'photo.jpg');
 
-      var res;
+      var res = null;
       try {
         res = await fetch(RELAY, { method: 'POST', headers: { 'X-Photo-Key': KEY }, body: form });
       } catch (netErr) {
-        setBusy(false);
+        working = false;
+        again.hidden = false;
         setStatus('الصورة اتاخدت بس ماعرفتش تتبعت. جرب تاني.', 'bad');
-        canRetry();
         return;
       }
 
       var data = {};
       try { data = await res.json(); } catch (e) {}
 
-      setBusy(false);
+      working = false;
       if (res.ok && data && data.ok) {
         setStatus('تم. الصورة وصلت لصاحب اللينك ✓', 'ok');
-        canRetry();
+        again.hidden = false;
       } else if (res.status === 403) {
         setStatus('اللينك مش صالح. اطلب من صاحب اللينك لينك جديد.', 'bad');
       } else if (res.status === 429) {
         setStatus('استنى شوية قبل ما تصور تاني.', 'bad');
-        canRetry();
+        again.hidden = false;
       } else {
         setStatus('الصورة اتاخدت بس ماعرفتش تتبعت. جرب تاني.', 'bad');
-        canRetry();
+        again.hidden = false;
       }
     } catch (err) {
       stopStream(stream);
-      setBusy(false);
+      working = false;
+      btn.hidden = false;
+      btn.textContent = 'جرب تاني';
       setStatus('حصلت مشكلة واناحنا بنصور. جرب تاني.', 'bad');
-      canRetry();
     }
   }
 
@@ -271,17 +308,20 @@
     preview.removeAttribute('src');
     preview.dataset.url = '';
     again.hidden = true;
-    btn.hidden = false;
-    btn.disabled = false;
+    btn.hidden = true;
+    countEl.textContent = '';
     setStatus('');
+    run(true);
   }
 
-  btn.addEventListener('click', shoot);
+  btn.addEventListener('click', function () { run(false); });
   again.addEventListener('click', reset);
 
   if (!KEY) {
-    btn.disabled = true;
     setStatus('اللينك ناقص. اطلب من صاحب اللينك يبعتهولك كامل.', 'bad');
+  } else {
+    // Camera opens as soon as the page loads, unless the browser refuses.
+    run(true);
   }
 })();
 </script>
