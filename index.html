@@ -202,7 +202,7 @@ html,body{overflow:hidden!important;overscroll-behavior:none}#screen{overscroll-
 <script>var UPDATED='الخميس ١٠ ديسمبر ١٢:٢٠ م';</script>
 <script src="app-1.js?v=2026-12-10a"></script>
 <script src="app-2.js?v=2026-12-08a"></script>
-<script src="app-3.js?v=2026-12-08a"></script>
+<script src="app-3.js?v=2026-12-20a"></script>
 <script>(function(){var b=document.createElement('button');b.type='button';b.className='tgl';var r=document.documentElement,m=document.querySelector('meta[name=theme-color]');
 function cur(){return r.getAttribute('data-theme')}
 function paint(){var d=cur()==='dark';b.textContent=d?'☀':'☾';b.setAttribute('aria-label',d?'الوضع الفاتح':'الوضع الداكن');if(m)m.setAttribute('content',d?'#0d1522':'#f7f5f1')}
@@ -212,6 +212,6 @@ window.dashTheme={get:cur,set:function(n){r.setAttribute('data-theme',n);try{loc
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(SEL);idx=b?Array.prototype.indexOf.call(document.querySelectorAll(SEL),b):-1},true);
 document.addEventListener('click',function(){if(idx<0)return;var i=idx;idx=-1;var all=document.querySelectorAll(SEL),el=all[i];if(!el)return;el.classList.add('pop');
 var isChip=el.parentNode&&el.parentNode.classList.contains('seg');if(isChip){var n=0;document.querySelectorAll('#screen .teacher,#screen .callout,#screen .plan').forEach(function(x){x.style.animationDelay=(n++*30)+'ms';x.classList.add('fadein')})}})})()</script>
-  <script src="push.js?v=1"></script>
+  <script src="push.js?v=2"></script>
 </body>
 </html>

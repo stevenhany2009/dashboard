@@ -2,7 +2,21 @@
 function zlHome(){var row=h('div',{class:'zlrow'});[['phys','معمل الفيزياء','','M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0|M12 3c4 0 8 4 8 9s-4 9-8 9M12 3C8 3 4 7 4 12s4 9 8 9|M3 12c0-2 4-4 9-4s9 2 9 4-4 4-9 4-9-2-9-4'],['chem','معمل الكيمياء','','M9 3h6|M10 3v6L4.6 18.5A2 2 0 0 0 6.3 21.5h11.4a2 2 0 0 0 1.7-3L14 9V3|M7.5 15h9']].forEach(function(o){row.appendChild(h('button',{type:'button',class:'zlhb '+o[0],onclick:function(){zlOpen(o[0])}},h('span',{class:'zlhi'},zIc(o[3],28)),h('strong',{text:o[1]})))});return row}
 
 function znCard(){var N=window.ThanawyaNative;var c=h('div',{class:'zncard'},h('strong',{text:'الإشعارات'}));
-if(!N){c.appendChild(h('p',{class:'sub fine',text:'الإشعارات بتشتغل في تطبيق الأندرويد بس. نزّل التطبيق من صفحة التطبيق.'}));return c}
+if(!N){
+if(window.THNotify&&('Notification'in window)){
+var nOn=0;try{nOn=Notification.permission==='granted'&&THNotify.state()==='on'}catch(e){}
+var nMsg=h('p',{class:'sub fine',text:nOn?'الإشعارات مفعّلة على الجهاز ده.':'فعّل الإشعارات عشان يوصلك تنبيه على الموبايل مع كل إعلان جديد.'});
+var nBtn=h('button',{class:'btn',type:'button',text:nOn?'إعادة تفعيل الإشعارات':'فعّل إشعارات الإعلانات',onclick:function(){
+nBtn.disabled=1;nBtn.textContent='...';
+THNotify.enable().then(function(r){
+nBtn.disabled=0;
+if(r&&r.ok){nMsg.textContent='الإشعارات مفعّلة على الجهاز ده.';nBtn.textContent='إعادة تفعيل الإشعارات'}
+else{nMsg.textContent=(r&&r.reason==='denied')?'الإشعارات مرفوضة من إعدادات المتصفح.':'حصلت مشكلة. افتح البرنامج من Chrome وجرّب تاني.';nBtn.textContent='فعّل إشعارات الإعلانات'}
+},function(){nBtn.disabled=0;nMsg.textContent='حصلت مشكلة. افتح البرنامج من Chrome وجرّب تاني.'});
+}});
+c.appendChild(nMsg);c.appendChild(nBtn)
+}else{c.appendChild(h('p',{class:'sub fine',text:'الإشعارات بتشتغل في تطبيق الأندرويد بس. نزّل التطبيق من صفحة التطبيق.'}))}
+return c}
 var st={};try{st=JSON.parse(N.getState())}catch(e){}
 if(1){c.appendChild(h('button',{class:'btn',type:'button',text:st.perm===false?'فعّل الإشعارات':'إعدادات إشعارات الجهاز',onclick:function(){try{N.askPerm()}catch(e){}setTimeout(function(){setTab('profile')},1500)}}))}
 if(!AU)c.appendChild(h('p',{class:'sub fine',text:'سجّل دخول بحساب علشان توصلك إشعارات الأصدقاء والشات.'}));

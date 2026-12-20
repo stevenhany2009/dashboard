@@ -11,14 +11,14 @@ function rep(s){var j=s.toJSON();return post({k:'sub',endpoint:j.endpoint,keys:j
 async function enable(){if(!S)return{ok:0,reason:'unsupported'};var p=Notification.permission;if(p!=='granted')p=await Notification.requestPermission();if(p!=='granted')return{ok:0,reason:'denied'};var r=await sw();if(!r)return{ok:0,reason:'sw'};var s=await r.pushManager.getSubscription();if(s){try{await s.unsubscribe()}catch(e){}}s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:kb(V)});await rep(s).catch(function(){});wr(1);hide();return{ok:1}}
 async function resync(){if(!rd()||Notification.permission!=='granted')return;try{var r=await sw();if(!r)return;var s=await r.pushManager.getSubscription();if(s)await rep(s).catch(function(){})}catch(e){}}
 function hide(){if(B&&B.parentNode)B.parentNode.removeChild(B);B=null}
-function show(){if(!S||B)return;try{if(localStorage.getItem(H)==='1')return}catch(e){}if(rd()&&Notification.permission==='granted')return;
+function show(){if(!S||B)return;try{var hp=localStorage.getItem(H);if(hp&&hp!=='1'&&Date.now()-Number(hp)<6048e5)return}catch(e){}if(rd()&&Notification.permission==='granted')return;
 var st=document.createElement('style');
 st.textContent='.thnb{position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:9998;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:linear-gradient(150deg,#22395e,#0d182b);color:#f4efe4;font:13.5px/1.5 system-ui,sans-serif;box-shadow:0 10px 24px rgba(13,24,43,.35);border:1px solid rgba(224,198,138,.35)}.thnb span{flex:1}.thnb button{border:0;border-radius:12px;padding:8px 14px;font:inherit;font-weight:700;background:linear-gradient(160deg,#f0e0b4,#d2b072);color:#14233a}.thnb .n{background:none;color:#c9d3e4;font-size:12px;padding:6px;font-weight:400}';
 document.head.appendChild(st);
 var d=document.createElement('div');d.className='thnb';d.dir='rtl';
 d.innerHTML='<span>عايز إشعار على الموبايل مع كل إعلان جديد؟</span><button type=button data-thn=on>فعّل</button><button type=button class=n data-thn=no>مش دلوقتي</button>';
 d.addEventListener('click',async function(e){var b=e.target.closest('[data-thn]');if(!b)return;
-if(b.dataset.thn==='no'){try{localStorage.setItem(H,'1')}catch(er){}return hide()}
+if(b.dataset.thn==='no'){try{localStorage.setItem(H,String(Date.now()))}catch(er){}return hide()}
 b.disabled=1;b.textContent='...';var r=await enable();if(!r.ok){b.disabled=0;b.textContent=r.reason==='denied'?'الإشعارات مرفوضة':'حصلت مشكلة';setTimeout(hide,2200)}});
 B=d;document.body.appendChild(d)}
 window.THNotify={enable:enable,state:function(){return rd()?'on':'off'},banner:show};
