@@ -11,7 +11,7 @@ nBtn.disabled=1;nBtn.textContent='...';
 THNotify.enable().then(function(r){
 nBtn.disabled=0;
 if(r&&r.ok){nMsg.textContent='الإشعارات مفعّلة على الجهاز ده.';nBtn.textContent='إعادة تفعيل الإشعارات'}
-else{nMsg.textContent=(r&&r.reason==='denied')?'الإشعارات مرفوضة من إعدادات المتصفح.':'حصلت مشكلة. افتح البرنامج من Chrome وجرّب تاني.';nBtn.textContent='فعّل إشعارات الإعلانات'}
+else{nMsg.textContent=(r&&r.msg)?r.msg:((r&&r.reason==='denied')?'الإشعارات مرفوضة من إعدادات المتصفح.':'حصلت مشكلة. افتح البرنامج من Chrome وجرّب تاني.');nBtn.textContent='فعّل إشعارات الإعلانات'}
 },function(){nBtn.disabled=0;nMsg.textContent='حصلت مشكلة. افتح البرنامج من Chrome وجرّب تاني.'});
 }});
 c.appendChild(nMsg);c.appendChild(nBtn)
