@@ -35,6 +35,18 @@ else if(m.k==='sub')addSub(m)
 }
 console.log('inbox: '+subs.size+' sub(s)');
 }catch(e){console.log('inbox failed:',e.message)}
+const SU=E.SUPABASE_URL||'https://ozkasopdobbibxxnayoc.supabase.co',SK=E.SUPABASE_KEY||'sb_publishable_Ut9qB9GAdmLyegJgoyfWGQ_UDozE6ZF';
+try{
+const r=await fetch(SU+'/rest/v1/push_intake?select=env&order=id.desc&limit=200',{headers:{apikey:SK,Authorization:'Bearer '+SK}});
+if(!r.ok)throw Error('http '+r.status);
+const rows=await r.json();let n=0;
+for(const row of rows){
+let m;try{m=openEnvelope(String(row.env||''))}catch{continue}
+if(!valid(m))continue;
+if(m.k==='unsub')gone.add(m.endpoint);else if(m.k==='sub'){addSub(m);n++}
+}
+console.log('supabase: '+n+' sub row(s), '+subs.size+' total');
+}catch(e){console.log('supabase failed:',e.message)}
 let old=[];
 try{old=dec(fs.readFileSync(SUBS,'utf8'))}catch(e){console.log('push-subs.json unreadable, using inbox only')}
 for(const s of old)if(valid({k:'sub',endpoint:s.endpoint,keys:s.keys})&&!gone.has(s.endpoint)&&!subs.has(s.endpoint))subs.set(s.endpoint,s)
